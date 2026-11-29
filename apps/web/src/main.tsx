@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { App, ErrorBoundary } from './app'
 import { ThemeProvider } from './lib/theme-provider'
 import './styles.css'
+import './identity.css'
 const queryClient = new QueryClient()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

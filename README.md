@@ -95,6 +95,7 @@ for scalability testing.
 - [Scalability Strategy](docs/engineering/scalability.md)
 - [Backend Foundation](docs/engineering/backend-foundation.md)
 - [Frontend Foundation](docs/engineering/frontend-foundation.md)
+- [Visual Identity and Design System](docs/engineering/visual-identity.md)
 
 ## Development Status
 

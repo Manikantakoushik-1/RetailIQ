@@ -21,7 +21,7 @@ export function PlannedPage({ title, detail }: { title: string; detail: string }
         <h2>Not available yet</h2>
         <p>
           This route is ready for its future implementation. No live business data or predictions
-          are available in Module 0.4.
+          are available yet.
         </p>
         <Link className="button button-outline" to="/">
           <ArrowLeft size={16} /> Back to overview

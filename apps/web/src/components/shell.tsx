@@ -47,7 +47,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <Command size={16} aria-hidden="true" />
         <div>
           <strong>Foundation build</strong>
-          <small>Module 0.4 · v0.1.0</small>
+          <small>Design system · v0.1.0</small>
         </div>
       </div>
     </>

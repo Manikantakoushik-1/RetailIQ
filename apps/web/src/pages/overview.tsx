@@ -63,8 +63,8 @@ export function Overview() {
             <br className="hero-break" /> better decisions.
           </h2>
           <p>
-            Your RetailIQ workspace is taking shape. Connect the backend, explore the design system
-            and build your first data pipeline in the upcoming phases.
+            Your workspace brings customer analytics and machine learning together. Explore the
+            interface while the data and intelligence modules are being built.
           </p>
           <Link className="hero-link" to="/settings">
             Explore workspace settings <ArrowRight size={17} />
@@ -132,8 +132,8 @@ export function Overview() {
             Backend foundation <small>Completed</small>
           </div>
           <div className="milestone">
-            <span className="milestone-dot current" />
-            Frontend foundation <small>Verify locally</small>
+            <span className="milestone-dot done" />
+            Frontend foundation <small>Completed</small>
           </div>
           <div className="milestone">
             <span className="milestone-dot" />
