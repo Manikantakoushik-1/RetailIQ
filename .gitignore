@@ -1,0 +1,99 @@
+
+# ==============================
+# Python
+# ==============================
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# ==============================
+# Node.js and frontend
+# ==============================
+
+node_modules/
+dist/
+build/
+.next/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# ==============================
+# Environment and secrets
+# ==============================
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+
+# ==============================
+# Datasets
+# ==============================
+
+data/raw/*
+data/processed/*
+data/rejected/*
+
+# ==============================
+# Machine learning artifacts
+# ==============================
+
+artifacts/
+mlruns/
+mlartifacts/
+*.pkl
+*.joblib
+*.onnx
+*.parquet
+*.pt
+*.pth
+
+# ==============================
+# Infrastructure
+# ==============================
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+
+# ==============================
+# Logs and generated files
+# ==============================
+
+logs/
+*.log
+tmp/
+.cache/
+playwright-report/
+test-results/
+
+# ==============================
+# IDE and operating system
+# ==============================
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
