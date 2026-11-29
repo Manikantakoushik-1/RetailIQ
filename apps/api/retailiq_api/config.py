@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     @classmethod
     def validate_origin(cls, value: AnyHttpUrl) -> AnyHttpUrl:
         if value.path not in (None, "", "/") or any(
-            part is not None for part in (value.query, value.fragment, value.username, value.password)
+            part is not None
+            for part in (value.query, value.fragment, value.username, value.password)
         ):
             raise ValueError("FRONTEND_URL must be a browser origin, not a full URL")
         return value

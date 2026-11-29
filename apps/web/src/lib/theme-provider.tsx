@@ -2,7 +2,11 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { parseTheme, resolveTheme, THEME_KEY, type Theme } from './theme'
 const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => void } | null>(null)
 function initialTheme(): Theme {
-  try { return parseTheme(localStorage.getItem(THEME_KEY)) } catch { return 'system' }
+  try {
+    return parseTheme(localStorage.getItem(THEME_KEY))
+  } catch {
+    return 'system'
+  }
 }
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initialTheme)
@@ -15,7 +19,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     apply()
     media.addEventListener('change', apply)
-    try { localStorage.setItem(THEME_KEY, theme) } catch { /* private storage may be unavailable */ }
+    try {
+      localStorage.setItem(THEME_KEY, theme)
+    } catch {
+      /* private storage may be unavailable */
+    }
     return () => media.removeEventListener('change', apply)
   }, [theme])
   return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>

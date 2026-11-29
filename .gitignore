@@ -97,3 +97,7 @@ test-results/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Generated quality reports
+coverage.xml
+test-results.xml

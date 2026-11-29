@@ -6,4 +6,16 @@ import { App, ErrorBoundary } from './app'
 import { ThemeProvider } from './lib/theme-provider'
 import './styles.css'
 const queryClient = new QueryClient()
-createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><ThemeProvider><QueryClientProvider client={queryClient}><BrowserRouter><App/></BrowserRouter></QueryClientProvider></ThemeProvider></ErrorBoundary></StrictMode>)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  </StrictMode>,
+)

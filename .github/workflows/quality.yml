@@ -1,0 +1,142 @@
+name: RetailIQ Quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements-quality.txt
+      - name: Dependency consistency
+        run: python -m pip check
+      - name: Lint
+        run: python -m ruff check retailiq_api tests
+      - name: Format check
+        run: python -m ruff format --check retailiq_api tests
+      - name: Syntax check
+        run: python -m compileall -q retailiq_api tests
+      - name: Tests and coverage
+        run: python -m pytest -q --cov=retailiq_api --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=85 --junitxml=test-results.xml
+      - name: Upload backend reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            apps/api/coverage.xml
+            apps/api/test-results.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend:
+    name: Frontend quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      VITE_API_BASE_URL: http://localhost:8001/api/v1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Format check
+        run: npm run format:check
+      - name: Type check
+        run: npm run typecheck
+      - name: Core tests
+        run: npm run test:core
+      - name: React tests and coverage
+        run: npm run test:coverage
+      - name: Production build
+        run: npm run build
+      - name: Upload frontend reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: apps/web/coverage/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: apps/web/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  security:
+    name: Dependency security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Python dependency audit
+        working-directory: apps/api
+        run: |
+          python -m venv "$RUNNER_TEMP/audit-env"
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip install pip-audit==2.9.0
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip_audit --strict --no-deps --disable-pip -r requirements-quality.txt
+      - name: npm dependency audit (high and critical)
+        if: ${{ !cancelled() }}
+        working-directory: apps/web
+        run: npm audit --audit-level=high
+
+  gate:
+    name: Quality gate
+    if: ${{ always() }}
+    needs: [backend, frontend, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require all jobs to pass
+        env:
+          BACKEND: ${{ needs.backend.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          SECURITY: ${{ needs.security.result }}
+        run: |
+          test "$BACKEND" = success && test "$FRONTEND" = success && test "$SECURITY" = success

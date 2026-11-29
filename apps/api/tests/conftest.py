@@ -7,9 +7,17 @@ from retailiq_api.factory import create_app
 
 @pytest.fixture
 def settings():
-    return Settings(_env_file=None, app_name="RetailIQ", app_env="test", app_debug=False,
-                    app_version="0.1.0", api_host="127.0.0.1", api_port=8001,
-                    api_prefix="/api/v1", frontend_url="http://localhost:5174")
+    return Settings(
+        _env_file=None,
+        app_name="RetailIQ",
+        app_env="test",
+        app_debug=False,
+        app_version="0.1.0",
+        api_host="127.0.0.1",
+        api_port=8001,
+        api_prefix="/api/v1",
+        frontend_url="http://localhost:5174",
+    )
 
 
 @pytest.fixture

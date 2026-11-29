@@ -14,7 +14,13 @@ export class ApiError extends Error {
 
 export function normalizeApiBase(value: string): string {
   const url = new URL(value)
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+  if (
+    !['http:', 'https:'].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
     throw new Error('Invalid VITE_API_BASE_URL')
   }
   if (url.pathname.replace(/\/+$/, '') !== '/api/v1') throw new Error('API URL must end in /api/v1')
@@ -24,36 +30,52 @@ export function normalizeApiBase(value: string): string {
 function isServiceStatus(value: unknown): value is ServiceStatus {
   if (typeof value !== 'object' || value === null) return false
   const item = value as Record<string, unknown>
-  return typeof item.service === 'string' && typeof item.version === 'string' && item.status === 'ok'
+  return (
+    typeof item.service === 'string' && typeof item.version === 'string' && item.status === 'ok'
+  )
 }
 
 export async function fetchServiceStatus(
-  base: string, signal?: AbortSignal, fetcher: typeof fetch = fetch, timeoutMs = 5000,
+  base: string,
+  signal?: AbortSignal,
+  fetcher: typeof fetch = fetch,
+  timeoutMs = 5000,
 ): Promise<StatusResult> {
   const controller = new AbortController()
   const abort = () => controller.abort(signal?.reason)
   if (signal?.aborted) abort()
   else signal?.addEventListener('abort', abort, { once: true })
   let timedOut = false
-  const timer = setTimeout(() => { timedOut = true; controller.abort() }, timeoutMs)
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeoutMs)
   try {
     const response = await fetcher(`${normalizeApiBase(base)}/status`, {
-      headers: { Accept: 'application/json' }, signal: controller.signal, cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+      cache: 'no-store',
     })
     const requestId = response.headers.get('X-Request-ID')
-    if (!response.ok) throw new ApiError(`API returned HTTP ${response.status}.`, response.status, requestId)
+    if (!response.ok)
+      throw new ApiError(`API returned HTTP ${response.status}.`, response.status, requestId)
     let data: unknown
-    try { data = await response.json() } catch (error) {
+    try {
+      data = await response.json()
+    } catch (error) {
       if (controller.signal.aborted) throw error
       throw new ApiError('API returned invalid JSON.', response.status, requestId)
     }
-    if (!isServiceStatus(data)) throw new ApiError('Unexpected API response.', response.status, requestId)
+    if (!isServiceStatus(data))
+      throw new ApiError('Unexpected API response.', response.status, requestId)
     return { data, requestId }
   } catch (error) {
     if (signal?.aborted) throw signal.reason ?? error
     if (timedOut) throw new ApiError('API request timed out. Try again.')
     if (error instanceof ApiError) throw error
-    throw new ApiError('Cannot reach the API. Check that the server is running and CORS is configured.')
+    throw new ApiError(
+      'Cannot reach the API. Check that the server is running and CORS is configured.',
+    )
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', abort)

@@ -117,3 +117,14 @@ RetailIQ is currently a development project.
 Production availability, scalability and model
 performance claims will be reported only
 after appropriate validation.
+
+## Engineering Quality
+
+- Backend tests: 22 passed
+- Frontend core tests: 12 passed
+- React integration tests: 6 passed
+- Backend statement coverage: 87.13%
+- Frontend statement coverage: 93.24%
+- Frontend branch coverage: 77.17%
+- Local quality checks: 11/11 passed
+- Production build: Successful

@@ -33,10 +33,16 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send_with_context)
         finally:
             route = getattr(scope.get("route"), "path", "unmatched")
-            LOGGER.info("http_request", extra={
-                "request_id": request_id, "method": scope["method"], "route": route,
-                "status_code": status, "duration_ms": round((perf_counter() - started) * 1000, 3),
-            })
+            LOGGER.info(
+                "http_request",
+                extra={
+                    "request_id": request_id,
+                    "method": scope["method"],
+                    "route": route,
+                    "status_code": status,
+                    "duration_ms": round((perf_counter() - started) * 1000, 3),
+                },
+            )
 
 
 class ExceptionBoundaryMiddleware:
@@ -60,9 +66,13 @@ class ExceptionBoundaryMiddleware:
             await self.app(scope, receive, track_start)
         except Exception as exc:
             request_id = scope["state"]["request_id"]
-            LOGGER.error("unhandled_exception", extra={
-                "request_id": request_id, "error_type": type(exc).__name__,
-            })
+            LOGGER.error(
+                "unhandled_exception",
+                extra={
+                    "request_id": request_id,
+                    "error_type": type(exc).__name__,
+                },
+            )
             if response_started:
                 # An already-started response cannot be replaced with another response.
                 raise

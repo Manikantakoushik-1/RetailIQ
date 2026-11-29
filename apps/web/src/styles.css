@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -57,7 +57,7 @@
   --radius: 12px;
   --shadow: 0 2px 8px #17203308;
   --space: 4px;
-  --font-sans: Inter, Geist, "Segoe UI", system-ui, sans-serif;
+  --font-sans: Inter, Geist, 'Segoe UI', system-ui, sans-serif;
 }
 
 .dark {
@@ -102,7 +102,8 @@ body {
   line-height: 1.5;
 }
 
-button,a {
+button,
+a {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -112,7 +113,7 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: .6;
+  opacity: 0.6;
 }
 
 a {
@@ -120,12 +121,15 @@ a {
   text-decoration: none;
 }
 
-button:focus-visible,a:focus-visible {
+button:focus-visible,
+a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 
-h1,h2,p {
+h1,
+h2,
+p {
   margin: 0;
 }
 
@@ -136,7 +140,7 @@ svg {
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0,1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
 
 .desktop-sidebar {
@@ -170,7 +174,9 @@ svg {
   color: var(--primary);
 }
 
-.brand small,.workspace-label small,.sidebar-bottom small {
+.brand small,
+.workspace-label small,
+.sidebar-bottom small {
   display: block;
   color: var(--muted-foreground);
   font-size: 11px;
@@ -188,7 +194,8 @@ svg {
   min-height: 56px;
 }
 
-.workspace-label strong,.sidebar-bottom strong {
+.workspace-label strong,
+.sidebar-bottom strong {
   display: block;
   font-size: 12px;
   white-space: nowrap;
@@ -281,14 +288,16 @@ svg {
   border-bottom: 1px solid var(--border);
 }
 
-.breadcrumb,.top-actions {
+.breadcrumb,
+.top-actions {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
 }
 
-.breadcrumb-root,.breadcrumb-chevron {
+.breadcrumb-root,
+.breadcrumb-chevron {
   color: var(--muted-foreground);
 }
 
@@ -308,7 +317,8 @@ svg {
   gap: 6px;
 }
 
-.environment i,.eyebrow span {
+.environment i,
+.eyebrow span {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -337,7 +347,7 @@ svg {
   border: 0;
 }
 
-.theme-switch button[aria-pressed=true] {
+.theme-switch button[aria-pressed='true'] {
   background: var(--card);
   color: var(--accent-foreground);
   box-shadow: var(--shadow);
@@ -361,14 +371,15 @@ svg {
 }
 
 .page-heading h1 {
-  font-size: clamp(27px,3.1vw,38px);
+  font-size: clamp(27px, 3.1vw, 38px);
   font-weight: 720;
   letter-spacing: -1.5px;
   line-height: 1.16;
   margin: 8px 0;
 }
 
-.page-heading p:not(.eyebrow),.section-heading p {
+.page-heading p:not(.eyebrow),
+.section-heading p {
   color: var(--muted-foreground);
   font-size: 13px;
 }
@@ -417,7 +428,7 @@ svg {
 }
 
 .button:hover:not(:disabled) {
-  filter: brightness(.97);
+  filter: brightness(0.97);
 }
 
 .dark .button:hover:not(:disabled) {
@@ -430,7 +441,9 @@ svg {
   border-radius: 16px;
   min-height: 246px;
   padding: 30px 34px;
-  background: radial-gradient(ellipse at 90% 22%,#4246a6 0%,transparent 58%),linear-gradient(120deg,#171a42,#27205d 78%);
+  background:
+    radial-gradient(ellipse at 90% 22%, #4246a6 0%, transparent 58%),
+    linear-gradient(120deg, #171a42, #27205d 78%);
   color: #fff;
   display: flex;
   align-items: center;
@@ -457,7 +470,7 @@ svg {
 }
 
 .hero h2 {
-  font-size: clamp(25px,3.1vw,38px);
+  font-size: clamp(25px, 3.1vw, 38px);
   font-weight: 700;
   letter-spacing: -1.1px;
   line-height: 1.17;
@@ -504,7 +517,7 @@ svg {
   inset: 50%;
   border: 1px solid #a5b4fc40;
   border-radius: 50%;
-  transform: translate(-50%,-50%);
+  transform: translate(-50%, -50%);
 }
 
 .orbit-outer {
@@ -527,7 +540,7 @@ svg {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%,-50%);
+  transform: translate(-50%, -50%);
   width: 76px;
   height: 76px;
   border-radius: 22px;
@@ -584,10 +597,11 @@ svg {
   margin: 30px 0 13px;
 }
 
-.section-heading h2,.panel-heading h2 {
+.section-heading h2,
+.panel-heading h2 {
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: -.35px;
+  letter-spacing: -0.35px;
 }
 
 .section-heading p {
@@ -604,11 +618,12 @@ svg {
 
 .capability-grid {
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-.capability,.panel {
+.capability,
+.panel {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -622,7 +637,9 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  transition: border-color .15s,transform .15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
 
 .capability:hover {
@@ -654,7 +671,7 @@ svg {
   font-weight: 700;
 }
 
-.capability>span:not(.icon-tile) {
+.capability > span:not(.icon-tile) {
   font-size: 12px;
   color: var(--muted-foreground);
   min-height: 36px;
@@ -729,7 +746,7 @@ svg {
 
 .service-details {
   display: grid;
-  grid-template-columns: 1fr .8fr 1.3fr;
+  grid-template-columns: 1fr 0.8fr 1.3fr;
   gap: 8px;
   margin: 0;
   padding: 12px 0;
@@ -768,7 +785,7 @@ svg {
   padding-top: 12px;
 }
 
-.panel-footer>span {
+.panel-footer > span {
   font-size: 11px;
   color: var(--muted-foreground);
 }
@@ -857,7 +874,8 @@ svg {
   height: 58px;
 }
 
-.empty-state h2,.empty-state h1 {
+.empty-state h2,
+.empty-state h1 {
   font-size: 23px;
   font-weight: 700;
 }
@@ -912,7 +930,7 @@ svg {
   margin: 0;
   height: 100dvh;
   max-height: 100dvh;
-  width: min(300px,90vw);
+  width: min(300px, 90vw);
   max-width: 90vw;
   background: var(--sidebar);
   color: var(--foreground);
@@ -938,7 +956,7 @@ svg {
 }
 
 .spin {
-  animation: spin .9s linear infinite;
+  animation: spin 0.9s linear infinite;
 }
 
 @keyframes spin {
@@ -949,11 +967,11 @@ svg {
 
 @keyframes pulse {
   50% {
-    opacity: .55;
+    opacity: 0.55;
   }
 }
 
-@media (min-width:901px) {
+@media (min-width: 901px) {
   .sidebar-collapsed {
     --sidebar-width: 76px;
   }
@@ -963,7 +981,11 @@ svg {
   .sidebar-collapsed .brand {
     padding: 0 6px 24px;
   }
-  .sidebar-collapsed .brand>div,.sidebar-collapsed .workspace-label>div:nth-child(2),.sidebar-collapsed .nav-group p,.sidebar-collapsed .nav-link span,.sidebar-collapsed .sidebar-bottom>div {
+  .sidebar-collapsed .brand > div,
+  .sidebar-collapsed .workspace-label > div:nth-child(2),
+  .sidebar-collapsed .nav-group p,
+  .sidebar-collapsed .nav-link span,
+  .sidebar-collapsed .sidebar-bottom > div {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -984,27 +1006,28 @@ svg {
   }
 }
 
-@media (max-width:1200px) {
+@media (max-width: 1200px) {
   .capability-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hero-art {
     right: -25px;
-    transform: translateY(-50%) scale(.85);
+    transform: translateY(-50%) scale(0.85);
   }
   .bottom-grid {
     grid-template-columns: 1fr;
   }
-  .capability>span:not(.icon-tile) {
+  .capability > span:not(.icon-tile) {
     min-height: 0;
   }
 }
 
-@media (max-width:900px) {
+@media (max-width: 900px) {
   .app-shell {
     display: block;
   }
-  .desktop-sidebar,.desktop-toggle {
+  .desktop-sidebar,
+  .desktop-toggle {
     display: none;
   }
   .mobile-menu {
@@ -1030,7 +1053,7 @@ svg {
   }
 }
 
-@media (max-width:650px) {
+@media (max-width: 650px) {
   .topbar {
     gap: 8px;
     padding: 9px 10px;
@@ -1039,7 +1062,9 @@ svg {
   .breadcrumb {
     gap: 5px;
   }
-  .breadcrumb-root,.breadcrumb-chevron,.environment {
+  .breadcrumb-root,
+  .breadcrumb-chevron,
+  .environment {
     display: none;
   }
   .main-content {
@@ -1061,7 +1086,7 @@ svg {
     max-width: 100%;
   }
   .hero-art {
-    opacity: .17;
+    opacity: 0.17;
     right: -125px;
   }
   .hero-break {
@@ -1088,7 +1113,7 @@ svg {
   .service-details {
     grid-template-columns: 1fr 1fr;
   }
-  .service-details>div:last-child {
+  .service-details > div:last-child {
     grid-column: 1/-1;
   }
   .app-footer {
@@ -1096,7 +1121,7 @@ svg {
   }
 }
 
-@media (max-width:340px) {
+@media (max-width: 340px) {
   .capability-grid {
     grid-template-columns: 1fr;
   }
@@ -1108,10 +1133,12 @@ svg {
   }
 }
 
-@media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
