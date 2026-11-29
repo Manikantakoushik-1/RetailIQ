@@ -1,0 +1,196 @@
+/* Module 1.3 — application shell and navigation overlays. */
+.riq-shell-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.riq-search-trigger.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.riq-header-icon.button {
+  display: inline-flex;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 7px;
+  gap: 3px;
+  color: var(--muted-foreground);
+  justify-content: center;
+}
+.riq-header-icon.button:hover,
+.riq-search-trigger.button:hover {
+  color: var(--foreground);
+}
+.riq-shell-actions kbd,
+.riq-command kbd {
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  padding: 1px 5px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.breadcrumb-root:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+}
+.riq-workspace-menu {
+  width: 245px;
+}
+.riq-workspace-menu-label {
+  display: grid;
+  gap: 4px;
+  padding: 9px 12px;
+}
+.riq-workspace-menu-label small {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}
+.riq-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px;
+}
+.riq-command.riq-dialog {
+  width: min(580px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: var(--space-5);
+  gap: var(--space-3);
+}
+.riq-command-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+}
+.riq-command-input:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.riq-command-input input {
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 13px 0;
+  color: var(--foreground);
+  font: inherit;
+  outline: none;
+}
+.riq-command-input input::placeholder {
+  color: var(--muted-foreground);
+}
+.riq-command-list {
+  display: grid;
+  gap: 4px;
+  max-height: min(42dvh, 340px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.riq-command-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  color: var(--muted-foreground);
+  min-width: 0;
+}
+.riq-command-result[aria-selected='true'],
+.riq-command-result:hover {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+.riq-command-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.riq-command-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.riq-command-copy strong {
+  font-size: var(--text-sm);
+  color: var(--foreground);
+}
+.riq-command-copy small,
+.riq-command-count,
+.riq-command-footer {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}
+.riq-command-footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.riq-command-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 1280px) {
+  .riq-search-trigger span,
+  .riq-search-trigger kbd,
+  .riq-workspace-chevron {
+    display: none;
+  }
+  .riq-search-trigger.button {
+    width: 36px;
+    justify-content: center;
+    padding: 6px;
+  }
+  .topbar .environment {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topbar .breadcrumb,
+  .topbar .top-actions {
+    width: 100%;
+  }
+  .topbar .top-actions {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .riq-command.riq-dialog {
+    padding: var(--space-3);
+  }
+  .riq-command-result {
+    padding: 8px;
+    gap: 7px;
+  }
+}
+@media (forced-colors: active) {
+  .riq-command-result[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

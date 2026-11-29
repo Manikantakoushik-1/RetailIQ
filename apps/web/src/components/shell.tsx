@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Menu, X, PanelLeft, Sun, Moon, Monitor, ChevronRight, Command } from 'lucide-react'
 import { navigation, allRoutes } from '@/lib/navigation'
 import { useTheme } from '@/lib/theme-provider'
 import { Button } from './ui/button'
+import { ShellActions } from './shell-actions'
+import { useSidebarPreference } from '@/lib/shell-preferences'
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -32,6 +34,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <NavLink
                 key={item.path}
                 to={item.path}
+                title={item.label}
                 end={item.path === '/'}
                 onClick={onNavigate}
                 className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
@@ -84,7 +87,7 @@ export function Shell() {
   const dialog = useRef<HTMLDialogElement>(null)
   const main = useRef<HTMLElement>(null)
   const previousPath = useRef(location.pathname)
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useSidebarPreference()
   useEffect(() => {
     if (previousPath.current !== location.pathname) {
       previousPath.current = location.pathname
@@ -139,11 +142,14 @@ export function Shell() {
             >
               <PanelLeft size={19} />
             </Button>
-            <span className="breadcrumb-root">Workspace</span>
+            <Link className="breadcrumb-root" to="/" aria-label="Workspace overview">
+              Workspace
+            </Link>
             <ChevronRight className="breadcrumb-chevron" size={15} aria-hidden="true" />
             <strong>{title}</strong>
           </div>
           <div className="top-actions">
+            <ShellActions />
             <span className="environment">
               <i />
               Development
