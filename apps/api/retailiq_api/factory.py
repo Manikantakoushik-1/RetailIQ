@@ -1,0 +1,37 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import Settings
+from .errors import register_exception_handlers
+from .middleware import ExceptionBoundaryMiddleware, RequestContextMiddleware
+from .routes import health_router, v1_router
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings if settings is not None else Settings()
+    docs_enabled = settings.app_env in ("development", "test")
+    app = FastAPI(
+        title=f"{settings.app_name} API",
+        version=settings.app_version,
+        debug=False,  # Never send debugging tracebacks to HTTP clients.
+        docs_url="/docs" if docs_enabled else None,
+        redoc_url="/redoc" if docs_enabled else None,
+        openapi_url="/openapi.json" if docs_enabled else None,
+    )
+    app.state.settings = settings
+    register_exception_handlers(app)
+    app.include_router(health_router)
+    app.include_router(v1_router, prefix=settings.api_prefix)
+
+    # Starlette's last-added user middleware runs first on the request.
+    app.add_middleware(ExceptionBoundaryMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.frontend_origin],
+        allow_credentials=False,
+        allow_methods=["GET"],
+        allow_headers=["Content-Type"],
+        expose_headers=["X-Request-ID"],
+    )
+    app.add_middleware(RequestContextMiddleware)
+    return app
