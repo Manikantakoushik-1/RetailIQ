@@ -1,0 +1,234 @@
+/* Module 1.2: scoped component rules; semantic values remain in identity.css. */
+.riq-showcase {
+  display: grid;
+  gap: var(--space-6);
+}
+.riq-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.riq-showcase-grid > section {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.riq-showcase h2,
+.riq-dialog-heading h2 {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.riq-muted,
+.riq-field small,
+.riq-empty p {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+.riq-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.riq-form,
+.riq-field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.riq-form {
+  gap: var(--space-4);
+}
+.riq-field label,
+.riq-checkbox {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.riq-control {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  color: var(--foreground);
+  border-radius: var(--radius-control);
+  padding: 9px 12px;
+  font: inherit;
+}
+.riq-control[aria-invalid='true'] {
+  border-color: var(--destructive);
+}
+.riq-field .riq-error {
+  color: var(--destructive);
+}
+.riq-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+.riq-checkbox input {
+  appearance: auto;
+  accent-color: var(--primary);
+  width: 18px;
+  height: 18px;
+}
+.riq-badge,
+.riq-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.riq-badge {
+  display: inline-flex;
+  padding: 5px 9px;
+  font-size: var(--text-xs);
+  font-weight: 650;
+}
+.riq-notice {
+  padding: var(--space-3);
+  align-items: flex-start;
+  font-size: var(--text-sm);
+}
+.riq-notice-copy {
+  flex: 1;
+  min-width: 0;
+}
+.riq-tone-neutral {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.riq-tone-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.riq-tone-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.riq-tone-error {
+  background: var(--error-bg);
+  color: var(--destructive);
+}
+.riq-loading {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+.riq-skeletons {
+  display: grid;
+  gap: var(--space-2);
+}
+.riq-skeletons span {
+  height: 12px;
+  background: var(--muted);
+  border-radius: 4px;
+}
+.riq-skeletons span:first-child {
+  width: 45%;
+}
+.riq-skeletons span:last-child {
+  width: 70%;
+}
+.riq-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  border: 1px dashed var(--input);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+}
+.riq-empty h3 {
+  font-weight: 650;
+}
+.riq-empty > svg {
+  color: var(--muted-foreground);
+}
+.riq-overlay {
+  position: fixed;
+  inset: 0;
+  background: #03071299;
+  z-index: 100;
+}
+.riq-dialog {
+  position: fixed;
+  z-index: 101;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-raised);
+  display: grid;
+  gap: var(--space-4);
+}
+.riq-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.riq-dialog-actions {
+  justify-content: flex-end;
+}
+.riq-menu,
+.riq-tooltip {
+  z-index: 110;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+}
+.riq-menu {
+  min-width: 180px;
+  max-width: calc(100vw - 20px);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow: auto;
+  padding: 4px;
+}
+.riq-menu-item {
+  padding: 9px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  outline: none;
+}
+.riq-menu-item[data-highlighted] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.riq-menu-item[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.riq-tooltip {
+  padding: 7px 10px;
+  font-size: var(--text-xs);
+  max-width: 240px;
+}
+.riq-tooltip-arrow {
+  fill: var(--popover);
+}
+@media (max-width: 1050px) {
+  .riq-showcase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (forced-colors: active) {
+  .riq-menu-item[data-highlighted] {
+    outline: 2px solid Highlight;
+  }
+}

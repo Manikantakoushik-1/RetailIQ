@@ -89,4 +89,15 @@ export const navigation: { label: string; items: NavItem[] }[] = [
     ],
   },
 ]
+navigation.push({
+  label: 'Design system',
+  items: [
+    {
+      label: 'Component library',
+      path: '/design-system',
+      icon: Settings,
+      detail: 'Reusable UI components.',
+    },
+  ],
+})
 export const allRoutes = navigation.flatMap((group) => [...group.items])

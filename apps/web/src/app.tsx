@@ -5,14 +5,16 @@ import { Overview } from '@/pages/overview'
 import { PlannedPage, SettingsPage, NotFound } from '@/pages/other'
 import { allRoutes } from '@/lib/navigation'
 import { Button } from '@/components/ui/button'
+import { DesignSystemPage } from '@/pages/design-system'
 export function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Overview />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="design-system" element={<DesignSystemPage />} />
         {allRoutes
-          .filter((r) => r.path !== '/' && r.path !== '/settings')
+          .filter((r) => r.path !== '/' && r.path !== '/settings' && r.path !== '/design-system')
           .map((r) => (
             <Route
               key={r.path}

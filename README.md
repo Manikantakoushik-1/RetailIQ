@@ -96,6 +96,7 @@ for scalability testing.
 - [Backend Foundation](docs/engineering/backend-foundation.md)
 - [Frontend Foundation](docs/engineering/frontend-foundation.md)
 - [Visual Identity and Design System](docs/engineering/visual-identity.md)
+- [Reusable Component Library](docs/engineering/component-library.md)
 
 ## Development Status
 

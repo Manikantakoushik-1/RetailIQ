@@ -6,6 +6,7 @@ import { App, ErrorBoundary } from './app'
 import { ThemeProvider } from './lib/theme-provider'
 import './styles.css'
 import './identity.css'
+import './components.css'
 const queryClient = new QueryClient()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
