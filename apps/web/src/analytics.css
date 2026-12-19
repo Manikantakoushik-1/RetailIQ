@@ -1,0 +1,160 @@
+/* Module 1.4: scoped analytics components. */
+.riq-analytics-page {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.riq-analytics-page h1 {
+  font-size: var(--text-display);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.riq-analytics-page h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.riq-analytics-muted {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+.riq-analytics-filters,
+.riq-table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.riq-analytics-filters > .riq-field,
+.riq-table-tools > .riq-field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.riq-metric-grid,
+.riq-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.riq-metric-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.riq-metric,
+.riq-revenue-chart,
+.riq-data-table {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.riq-metric-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+  color: var(--muted-foreground);
+}
+.riq-metric-label h2 {
+  font-size: var(--text-sm);
+}
+.riq-metric-label svg {
+  flex: none;
+  color: var(--chart-1);
+}
+.riq-metric-value {
+  font-size: clamp(21px, 2vw, 30px);
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.riq-chart-host {
+  width: 100%;
+  height: 255px;
+  min-width: 0;
+}
+.riq-revenue-chart details summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+}
+.riq-chart-values,
+.riq-data-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.riq-table-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.riq-data-table table {
+  min-width: 570px;
+}
+.riq-data-table caption,
+.riq-chart-values caption {
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}
+.riq-data-table th,
+.riq-data-table td,
+.riq-chart-values th,
+.riq-chart-values td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.riq-data-table th {
+  background: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.riq-data-table th button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.riq-data-table td:last-child,
+.riq-chart-values td:last-child {
+  text-align: right;
+}
+.riq-data-table tbody tr:hover {
+  background: var(--muted);
+}
+.riq-table-footer,
+.riq-table-footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.riq-table-footer {
+  justify-content: space-between;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+@media (max-width: 1200px) {
+  .riq-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .riq-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .riq-metric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .riq-chart-host {
+    height: 220px;
+  }
+}

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import './command-core.test.mjs'
+import './analytics-core.test.mjs'
 import assert from 'node:assert/strict'
 import { normalizeApiBase, fetchServiceStatus, ApiError } from '../src/lib/api.ts'
 import { parseTheme, resolveTheme } from '../src/lib/theme.ts'

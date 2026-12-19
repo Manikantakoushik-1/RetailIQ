@@ -100,4 +100,12 @@ navigation.push({
     },
   ],
 })
+navigation
+  .find((group) => group.label === 'Design system')
+  ?.items.push({
+    label: 'Analytics playground',
+    path: '/analytics-demo',
+    icon: ChartNoAxesCombined,
+    detail: 'Synthetic chart and table demonstrations.',
+  })
 export const allRoutes = navigation.flatMap((group) => [...group.items])
