@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from ..config import Settings
 
-EXPECTED_REVISION = "0001_data_foundation"
+EXPECTED_REVISION = "0003_read_indexes"
 DatabaseCheck = Literal["ok", "unavailable", "schema_not_ready"]
 
 

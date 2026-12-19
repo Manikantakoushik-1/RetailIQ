@@ -136,6 +136,7 @@ class Order(Base):
         CheckConstraint("length(btrim(external_id)) > 0", name="external_id_nonempty"),
         CheckConstraint("kind IN ('sale','return')", name="kind"),
         Index("ix_orders_dataset_date_id", "dataset_id", "ordered_at", "id"),
+        Index("ix_orders_dataset_country_date_id", "dataset_id", "country", "ordered_at", "id"),
         Index(
             "ix_orders_dataset_customer_date_id", "dataset_id", "customer_id", "ordered_at", "id"
         ),
@@ -175,6 +176,13 @@ class OrderItem(Base):
             "source_row_number",
             name="uq_order_items_batch_source_row",
         ),
+        UniqueConstraint("dataset_id", "source_line_id", name="uq_order_items_dataset_source_line"),
+        CheckConstraint(
+            "(source_line_id IS NULL AND source_row_sha256 IS NULL) OR "
+            "(source_line_id IS NOT NULL AND length(btrim(source_line_id)) > 0 "
+            "AND source_row_sha256 IS NOT NULL AND source_row_sha256 ~ '^[0-9a-f]{64}$')",
+            name="source_identity",
+        ),
         CheckConstraint("source_row_number > 0", name="source_row_positive"),
         CheckConstraint("quantity > 0", name="quantity_positive"),
         # PostgreSQL considers numeric NaN greater than finite values; reject it explicitly.
@@ -193,6 +201,8 @@ class OrderItem(Base):
     product_id: Mapped[int] = mapped_column(BigInteger)
     import_batch_id: Mapped[int] = mapped_column(BigInteger)
     source_row_number: Mapped[int] = mapped_column(BigInteger)
+    source_line_id: Mapped[str | None] = mapped_column(String(100))
+    source_row_sha256: Mapped[str | None] = mapped_column(String(64))
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(18, 4))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

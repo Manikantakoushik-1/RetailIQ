@@ -1,46 +1,30 @@
-import os
+import json
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from threading import Barrier
 from uuid import uuid4
 
 import pytest
 from alembic.config import Config
-from dotenv import dotenv_values
 from sqlalchemy import case, create_engine, func, insert, inspect, select, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.pool import NullPool
+from test_ingestion_csv import BASE, changed, csv_bytes
 
 from alembic import command
-from retailiq_api.config import Settings
+from retailiq_api.data import ingest_cli
 from retailiq_api.data.database import EXPECTED_REVISION, Database
+from retailiq_api.data.ingestion import import_file
+from retailiq_api.data.ingestion_csv import DatasetSpec, InvalidImport, parse_csv
 from retailiq_api.data.models import Customer, Dataset, ImportBatch, Order, OrderItem, Product
 
 pytestmark = pytest.mark.postgres
-ROOT = Path(__file__).resolve().parents[3]
 API = Path(__file__).resolve().parents[1]
 TABLES = {"datasets", "import_batches", "customers", "products", "orders", "order_items"}
 STAMP = datetime(2025, 1, 1, 12, tzinfo=UTC)
-
-
-@pytest.fixture(scope="module")
-def test_url():
-    # The full quality suite fails closed when the isolated database is absent.
-    value = os.getenv("RETAILIQ_TEST_DATABASE_URL") or dotenv_values(
-        ROOT / "infra/data/.env.data"
-    ).get("RETAILIQ_TEST_DATABASE_URL")
-    if not value:
-        pytest.fail("Start the Module 2.1 database or set RETAILIQ_TEST_DATABASE_URL")
-    try:
-        settings = Settings(_env_file=None, app_env="test", database_url=value)
-        url = make_url(settings.database_url.get_secret_value())
-    except ValueError:
-        pytest.fail("Invalid PostgreSQL test database configuration", pytrace=False)
-    if url.database != "retailiq_test":
-        pytest.fail("Integration tests require the dedicated retailiq_test database", pytrace=False)
-    return url
 
 
 @contextmanager
@@ -337,3 +321,237 @@ def test_actual_database_readiness(engine):
     assert database.readiness() == "ok"
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT version_num FROM alembic_version")) == EXPECTED_REVISION
+
+
+def import_spec():
+    return DatasetSpec("ingest-" + uuid4().hex, "Import test", "GBP", "UTC")
+
+
+def load(database, spec, *rows, filename="retail.csv"):
+    return import_file(database, spec, parse_csv(csv_bytes(*rows)), filename)
+
+
+def counts(database, slug):
+    with database.session() as session:
+        dataset_id = session.scalar(select(Dataset.id).where(Dataset.slug == slug))
+        if dataset_id is None:
+            return None
+        return tuple(
+            session.scalar(select(func.count(model.id)).where(model.dataset_id == dataset_id))
+            for model in (ImportBatch, Customer, Product, Order, OrderItem)
+        )
+
+
+def test_import_replay_overlap_and_precise_amount(engine):
+    database = Database(engine)
+    spec = import_spec()
+    initial = load(database, spec, BASE, BASE)
+    assert (initial.row_count, initial.accepted_rows, initial.duplicate_rows) == (2, 1, 1)
+    assert initial.inserted_rows == 1 and not initial.replayed
+    replay = load(database, spec, BASE, BASE, filename="renamed.csv")
+    assert replay.replayed and replay.batch_id == initial.batch_id and replay.inserted_rows == 0
+    next_row = changed(line_id="L2", order_id="O2", kind="return", quantity="1")
+    overlap = load(database, spec, BASE, next_row)
+    assert (overlap.row_count, overlap.accepted_rows, overlap.duplicate_rows) == (2, 1, 1)
+    assert counts(database, spec.slug) == (2, 1, 1, 2, 2)
+    with database.session() as session:
+        assert session.scalar(
+            select(
+                func.sum(
+                    case(
+                        (Order.kind == "return", -OrderItem.quantity * OrderItem.unit_price),
+                        else_=OrderItem.quantity * OrderItem.unit_price,
+                    )
+                )
+            )
+            .select_from(OrderItem)
+            .join(Order, Order.id == OrderItem.order_id)
+            .where(OrderItem.dataset_id == initial.dataset_id)
+        ) == Decimal("1.2345")
+    all_duplicates = load(database, spec, changed(unit_price="1.2345"))
+    assert all_duplicates.accepted_rows == 0 and all_duplicates.duplicate_rows == 1
+    assert counts(database, spec.slug) == (3, 1, 1, 2, 2)
+
+
+@pytest.mark.parametrize(
+    ("row", "expected"),
+    [
+        (changed(quantity="99"), "LINE_ID_CONFLICT"),
+        (changed(line_id="L2", country="US", customer_id="NEW"), "ORDER_CONFLICT"),
+        (
+            changed(line_id="L2", product_name="Changed", customer_id="NEW", order_id="O2"),
+            "PRODUCT_CONFLICT",
+        ),
+    ],
+)
+def test_existing_conflict_rolls_back(engine, row, expected):
+    database = Database(engine)
+    spec = import_spec()
+    load(database, spec, BASE)
+    with pytest.raises(InvalidImport) as error:
+        load(database, spec, row)
+    assert error.value.issues[0].code == expected
+    assert counts(database, spec.slug) == (1, 1, 1, 1, 1)
+
+
+def test_dataset_scope_and_metadata_conflict(engine):
+    db = Database(engine)
+    first, second = import_spec(), import_spec()
+    one, two = load(db, first, BASE), load(db, second, BASE)
+    assert one.dataset_id != two.dataset_id
+    with pytest.raises(InvalidImport) as error:
+        load(db, DatasetSpec(first.slug, "Different name", "USD", "UTC"), BASE)
+    assert error.value.issues[0].code == "DATASET_METADATA_CONFLICT"
+    assert counts(db, first.slug) == counts(db, second.slug) == (1, 1, 1, 1, 1)
+
+
+def test_rollback_after_fact_insert(engine, monkeypatch):
+    import retailiq_api.data.ingestion as service
+
+    db = Database(engine)
+    spec = import_spec()
+    actual = service.persist_rows
+
+    def interrupted(*args):
+        actual(*args)
+        raise RuntimeError("simulated failure after writes")
+
+    monkeypatch.setattr(service, "persist_rows", interrupted)
+    with pytest.raises(RuntimeError, match="simulated"):
+        load(db, spec, BASE)
+    assert counts(db, spec.slug) is None
+    monkeypatch.setattr(service, "persist_rows", actual)
+    assert load(db, spec, BASE).inserted_rows == 1
+
+
+def test_concurrent_same_file_is_idempotent(engine):
+    db = Database(engine)
+    spec = import_spec()
+    barrier = Barrier(2)
+
+    def run():
+        barrier.wait(timeout=5)
+        return load(db, spec, BASE)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(run) for _ in range(2)]
+        results = [job.result(timeout=15) for job in jobs]
+    assert sorted(result.inserted_rows for result in results) == [0, 1]
+    assert results[0].batch_id == results[1].batch_id
+    assert counts(db, spec.slug) == (1, 1, 1, 1, 1)
+
+
+def test_concurrent_overlapping_files(engine):
+    db = Database(engine)
+    spec = import_spec()
+    barrier = Barrier(2)
+
+    def run(row):
+        barrier.wait(timeout=5)
+        return load(db, spec, BASE, row)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [
+            pool.submit(run, changed(line_id="L2")),
+            pool.submit(run, changed(line_id="L3")),
+        ]
+        results = [job.result(timeout=15) for job in jobs]
+    assert sum(result.inserted_rows for result in results) == 3
+    assert sum(result.duplicate_rows for result in results) == 1
+    assert counts(db, spec.slug) == (2, 1, 1, 1, 3)
+
+
+def test_batched_import_anonymous_and_zero_price(engine):
+    db = Database(engine)
+    spec = import_spec()
+    rows = [
+        changed(line_id=f"L{i}", order_id=f"O{i}", customer_id="", unit_price="0")
+        for i in range(1100)
+    ]
+    result = load(db, spec, *rows)
+    assert result.inserted_rows == 1100
+    assert counts(db, spec.slug) == (1, 0, 1, 1100, 1100)
+
+
+def test_legacy_rows_preserved_and_reconciliation_required(test_url):
+    with isolated_database(test_url) as db_engine:
+        migration(db_engine, command.upgrade, "0001_data_foundation")
+        # Insert against the old schema using the original column set.
+        with db_engine.begin() as conn:
+            ids = fixture_data(conn, "legacy")
+            line(conn, ids)
+        assert Database(db_engine).readiness() == "schema_not_ready"
+        migration(db_engine, command.upgrade, "head")
+        migration(db_engine, command.check)
+        db = Database(db_engine)
+        assert counts(db, "legacy") == (1, 1, 1, 1, 1)
+        with pytest.raises(InvalidImport) as error:
+            load(db, DatasetSpec("legacy", "Fictional retail", "GBP", "Europe/London"), BASE)
+        assert error.value.issues[0].code == "LEGACY_ROWS_REQUIRE_RECONCILIATION"
+
+
+def test_invalid_filename_and_pending_replay(engine):
+    db = Database(engine)
+    spec = import_spec()
+    with pytest.raises(InvalidImport) as error:
+        load(db, spec, BASE, filename="../retail.csv")
+    assert error.value.issues[0].code == "INVALID_FILENAME"
+    assert counts(db, spec.slug) is None
+    with engine.begin() as conn:
+        dataset_id = add(
+            conn,
+            Dataset,
+            slug=spec.slug,
+            name=spec.name,
+            currency=spec.currency,
+            source_timezone=spec.source_timezone,
+        )
+        add(
+            conn,
+            ImportBatch,
+            dataset_id=dataset_id,
+            source_filename="old.csv",
+            content_sha256=parse_csv(csv_bytes(BASE)).digest,
+        )
+    with pytest.raises(InvalidImport) as error:
+        load(db, spec, BASE)
+    assert error.value.issues[0].code == "BATCH_NOT_REPLAYABLE"
+
+
+def test_cli_success_against_real_database(engine, tmp_path, capsys, monkeypatch):
+    db = Database(engine)
+    spec = import_spec()
+    path = tmp_path / "input.csv"
+    path.write_bytes(csv_bytes(BASE))
+    monkeypatch.setattr(ingest_cli, "Settings", lambda: None)
+    monkeypatch.setattr(ingest_cli.Database, "from_settings", lambda _: db)
+    args = [
+        "import",
+        "--file",
+        str(path),
+        "--dataset",
+        spec.slug,
+        "--name",
+        spec.name,
+        "--currency",
+        spec.currency,
+        "--source-timezone",
+        spec.source_timezone,
+    ]
+    assert ingest_cli.main(args) == 0
+    assert json.loads(capsys.readouterr().out)["inserted_rows"] == 1
+    assert ingest_cli.main(args) == 0
+    assert json.loads(capsys.readouterr().out)["replayed"] is True
+
+
+def test_source_identity_database_constraints(connection):
+    ids = fixture_data(connection)
+    line(connection, ids, source_line_id="stable", source_row_sha256="a" * 64)
+    for overrides in [
+        {"source_line_id": "stable", "source_row_sha256": "b" * 64},
+        {"source_line_id": "new", "source_row_sha256": None},
+        {"source_line_id": None, "source_row_sha256": "b" * 64},
+        {"source_line_id": "new", "source_row_sha256": "not-a-digest"},
+        {"source_line_id": "", "source_row_sha256": "b" * 64},
+    ]:
+        rejects(connection, lambda: line(connection, ids, source_row_number=2, **overrides))
