@@ -17,6 +17,22 @@ jobs:
     name: Backend quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: retailiq_test
+          POSTGRES_USER: retailiq_ci
+          POSTGRES_PASSWORD: ci-only-disposable-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U retailiq_ci -d retailiq_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      RETAILIQ_TEST_DATABASE_URL: "postgresql+psycopg://retailiq_ci:ci-only-disposable-password@127.0.0.1:5432/retailiq_test?sslmode=disable"
     defaults:
       run:
         working-directory: apps/api
@@ -34,11 +50,11 @@ jobs:
       - name: Dependency consistency
         run: python -m pip check
       - name: Lint
-        run: python -m ruff check retailiq_api tests
+        run: python -m ruff check retailiq_api tests alembic
       - name: Format check
-        run: python -m ruff format --check retailiq_api tests
+        run: python -m ruff format --check retailiq_api tests alembic
       - name: Syntax check
-        run: python -m compileall -q retailiq_api tests
+        run: python -m compileall -q retailiq_api tests alembic
       - name: Tests and coverage
         run: python -m pytest -q --cov=retailiq_api --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=85 --junitxml=test-results.xml
       - name: Upload backend reports
@@ -84,6 +100,20 @@ jobs:
         run: npm run test:coverage
       - name: Production build
         run: npm run build
+      - name: Enforce frontend bundle budgets
+        run: npm run check:bundle
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Browser accessibility and behavior
+        run: npm run test:browser
+      - name: Upload browser diagnostics
+        if: ${{ failure() && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-browser-diagnostics
+          path: apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload frontend reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

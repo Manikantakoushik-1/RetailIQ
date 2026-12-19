@@ -1,7 +1,11 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import Settings
+from .data.database import Database
 from .errors import register_exception_handlers
 from .middleware import ExceptionBoundaryMiddleware, RequestContextMiddleware
 from .routes import health_router, v1_router
@@ -9,8 +13,20 @@ from .routes import health_router, v1_router
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings if settings is not None else Settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        database = Database.from_settings(settings) if settings.database_url is not None else None
+        app.state.database = database
+        try:
+            yield
+        finally:
+            if database is not None:
+                database.close()
+
     docs_enabled = settings.app_env in ("development", "test")
     app = FastAPI(
+        lifespan=lifespan,
         title=f"{settings.app_name} API",
         version=settings.app_version,
         debug=False,  # Never send debugging tracebacks to HTTP clients.
@@ -19,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if docs_enabled else None,
     )
     app.state.settings = settings
+    app.state.database = None
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(v1_router, prefix=settings.api_prefix)

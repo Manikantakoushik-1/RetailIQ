@@ -134,7 +134,11 @@ def test_production_disables_docs(settings):
         _env_file=None,
         **(
             settings.model_dump()
-            | {"app_env": "production", "frontend_url": "https://retail.example"}
+            | {
+                "app_env": "production",
+                "frontend_url": "https://retail.example",
+                "database_url": "postgresql+psycopg://app:fake@db.example/retailiq?sslmode=verify-full",
+            }
         ),
     )
     with TestClient(create_app(config)) as client:

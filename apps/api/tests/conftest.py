@@ -17,6 +17,7 @@ def settings():
         api_port=8001,
         api_prefix="/api/v1",
         frontend_url="http://localhost:5174",
+        database_url=None,
     )
 
 
