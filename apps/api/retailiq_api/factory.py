@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import Settings
 from .data.analytics_routes import router as analytics_router
+from .data.customer_routes import router as customer_router
 from .data.database import Database
 from .data.read_routes import router as data_router
 from .errors import register_exception_handlers
@@ -45,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if docs_enabled and settings.api_host in ("127.0.0.1", "::1"):
         app.include_router(data_router, prefix=settings.api_prefix)
         app.include_router(analytics_router, prefix=settings.api_prefix)
+        app.include_router(customer_router, prefix=settings.api_prefix)
 
     # Starlette's last-added user middleware runs first on the request.
     app.add_middleware(ExceptionBoundaryMiddleware)

@@ -1,5 +1,6 @@
 """Parameterized, line-backed order aggregation queries for PostgreSQL."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime, time
 from decimal import Decimal
 
@@ -10,7 +11,25 @@ from .analytics_contracts import AnalyticsQuery, BreakdownQuery, SeriesQuery
 from .models import Order, OrderItem, Product
 
 
-def order_facts(dataset_id: int, query: AnalyticsQuery, *, by_product: bool = False):
+def order_scope(dataset_id: int, query: AnalyticsQuery):
+    """Shared order event-time and country predicates for analytics and customer features."""
+    predicates = [
+        Order.dataset_id == dataset_id,
+        Order.ordered_at >= datetime.combine(query.start, time.min, UTC),
+        Order.ordered_at < datetime.combine(query.end, time.min, UTC),
+    ]
+    if query.country is not None:
+        predicates.append(Order.country == query.country)
+    return predicates
+
+
+def order_facts(
+    dataset_id: int,
+    query: AnalyticsQuery,
+    *,
+    by_product: bool = False,
+    customer_ids: Sequence[int] | None = None,
+):
     # Exactly one row per order (or order/product for product reporting). Inner
     # join excludes empty orders, and both keys enforce dataset isolation.
     dimensions = [
@@ -35,15 +54,13 @@ def order_facts(dataset_id: int, query: AnalyticsQuery, *, by_product: bool = Fa
             and_(OrderItem.dataset_id == Order.dataset_id, OrderItem.order_id == Order.id),
         )
         .where(
-            Order.dataset_id == dataset_id,
+            *order_scope(dataset_id, query),
             OrderItem.dataset_id == dataset_id,
-            Order.ordered_at >= datetime.combine(query.start, time.min, UTC),
-            Order.ordered_at < datetime.combine(query.end, time.min, UTC),
         )
         .group_by(*dimensions)
     )
-    if query.country is not None:
-        statement = statement.where(Order.country == query.country)
+    if customer_ids is not None:
+        statement = statement.where(Order.customer_id.in_(customer_ids))
     return statement.subquery("order_facts")
 
 
