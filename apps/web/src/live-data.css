@@ -1,0 +1,180 @@
+/* Live data workspace: scoped to lazily loaded routes. */
+.riq-live-card,
+.riq-live-results,
+.riq-live-form {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  align-content: start;
+}
+.riq-live-heading,
+.riq-live-toolbar,
+.riq-live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.riq-live-heading > div:nth-child(2),
+.riq-live-toolbar > div:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.riq-live-toolbar {
+  justify-content: space-between;
+}
+.riq-live-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  padding: var(--space-3);
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  overflow-wrap: anywhere;
+}
+.riq-live-meta dt,
+.riq-live-stat-list dt {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+.riq-live-meta dd,
+.riq-live-stat-list dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.riq-live-chart-layout,
+.riq-live-breakdowns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.riq-live-breakdowns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.riq-live-primary {
+  display: grid;
+  padding: var(--space-4);
+  background: var(--muted);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.riq-live-primary strong {
+  font-size: var(--text-display);
+  letter-spacing: -0.04em;
+  color: var(--foreground);
+}
+.riq-live-primary span,
+.riq-live-secondary {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.riq-live-secondary {
+  display: block;
+}
+.riq-live-stat-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.riq-live-plot {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  height: 240px;
+  padding-top: var(--space-2);
+}
+.riq-live-plot-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  max-width: 100px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.riq-live-plot-bars {
+  display: flex;
+  min-width: 0;
+  gap: 0;
+  border-block: 1px solid var(--border);
+}
+.riq-live-plot-column {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.riq-live-positive,
+.riq-live-negative {
+  display: flex;
+  justify-content: center;
+}
+.riq-live-positive {
+  align-items: end;
+  border-bottom: 1px solid var(--border);
+}
+.riq-live-negative {
+  align-items: start;
+}
+.riq-live-positive span,
+.riq-live-negative span {
+  width: 85%;
+  max-width: 64px;
+  min-width: 0;
+  background: var(--chart-1);
+  border-radius: 3px 3px 0 0;
+}
+.riq-live-negative span {
+  background: var(--chart-2);
+  border-radius: 0 0 3px 3px;
+}
+.riq-live-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}
+.riq-live-details summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+}
+.riq-live-details .riq-table-scroll {
+  margin-top: var(--space-3);
+}
+.riq-live-breakdowns .riq-data-table table {
+  min-width: 270px;
+}
+.riq-live-card td {
+  overflow-wrap: anywhere;
+}
+.riq-live-card td:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.riq-request-id {
+  overflow-wrap: anywhere;
+  margin-block: var(--space-2);
+}
+@media (max-width: 1000px) {
+  .riq-live-chart-layout,
+  .riq-live-breakdowns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .riq-live-plot {
+    height: 195px;
+  }
+  .riq-live-plot-scale {
+    max-width: 68px;
+  }
+}

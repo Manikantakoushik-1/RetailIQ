@@ -63,11 +63,11 @@ export function Overview() {
             <br className="hero-break" /> better decisions.
           </h2>
           <p>
-            Your workspace brings customer analytics and machine learning together. Explore the
-            interface while the data and intelligence modules are being built.
+            Analyze imported sales, returns and customer activity in your workspace. Machine
+            learning modules are still being built.
           </p>
-          <Link className="hero-link" to="/settings">
-            Explore workspace settings <ArrowRight size={17} />
+          <Link className="hero-link" to="/analytics">
+            Open business analytics <ArrowRight size={17} />
           </Link>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -94,9 +94,8 @@ export function Overview() {
       <div className="section-heading">
         <div>
           <h2>Intelligence modules</h2>
-          <p>Business capabilities planned for the upcoming phases.</p>
+          <p>Explore available analytics and planned intelligence capabilities.</p>
         </div>
-        <span className="quiet-tag">Planned</span>
       </div>
       <div className="capability-grid">
         {capabilities.map(({ title, icon: Icon, text, path }) => (
@@ -107,7 +106,9 @@ export function Overview() {
             <ArrowUpRight size={16} className="cap-arrow" aria-hidden="true" />
             <strong>{title}</strong>
             <span>{text}</span>
-            <small>Not implemented yet</small>
+            <small>
+              {path === '/analytics' ? 'Available for imported datasets' : 'Not implemented yet'}
+            </small>
           </Link>
         ))}
       </div>
@@ -137,7 +138,7 @@ export function Overview() {
           </div>
           <div className="milestone">
             <span className="milestone-dot" />
-            Data &amp; intelligence <small>Upcoming</small>
+            Data analytics <small>Available locally</small>
           </div>
         </Card>
       </div>

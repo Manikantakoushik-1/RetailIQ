@@ -63,11 +63,11 @@ describe('RetailIQ frontend foundation', () => {
     expect(screen.getByRole('heading', { name: 'Customers' })).toBeInTheDocument()
     expect(screen.getByText('Not available yet')).toBeInTheDocument()
   })
-  it('navigates through the actual sidebar', () => {
+  it('navigates through the actual sidebar', async () => {
     mount('/customers')
     const nav = within(screen.getByRole('complementary'))
     fireEvent.click(nav.getByRole('link', { name: 'Analytics' }))
-    expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
   })
   it('switches theme and persists preference', () => {
     mount('/settings')

@@ -1,25 +1,53 @@
-import { lazy, Suspense, Component, type ReactNode } from 'react'
+import { lazy, Component, type ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Shell } from '@/components/shell'
 import { Overview } from '@/pages/overview'
 import { PlannedPage, SettingsPage, NotFound } from '@/pages/other'
 import { allRoutes } from '@/lib/navigation'
 import { Button } from '@/components/ui/button'
-import { DesignSystemPage } from '@/pages/design-system'
+import { DeferredPage } from '@/components/deferred-page'
+const DesignSystemPage = lazy(async () => ({
+  default: (await import('@/pages/design-system')).DesignSystemPage,
+}))
 const AnalyticsPlayground = lazy(() => import('@/pages/analytics-playground'))
+const LiveAnalytics = lazy(() => import('@/pages/live-analytics'))
+const DataImports = lazy(() => import('@/pages/data-imports'))
 export function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Overview />} />
         <Route path="settings" element={<SettingsPage />} />
-        <Route path="design-system" element={<DesignSystemPage />} />
+        <Route
+          path="design-system"
+          element={
+            <DeferredPage title="Component library">
+              <DesignSystemPage />
+            </DeferredPage>
+          }
+        />
         <Route
           path="analytics-demo"
           element={
-            <Suspense fallback={<p role="status">Loading analytics playground…</p>}>
+            <DeferredPage title="Analytics playground">
               <AnalyticsPlayground />
-            </Suspense>
+            </DeferredPage>
+          }
+        />
+        <Route
+          path="analytics"
+          element={
+            <DeferredPage title="Analytics">
+              <LiveAnalytics />
+            </DeferredPage>
+          }
+        />
+        <Route
+          path="imports"
+          element={
+            <DeferredPage title="Data imports">
+              <DataImports />
+            </DeferredPage>
           }
         />
         {allRoutes
@@ -28,7 +56,9 @@ export function App() {
               r.path !== '/' &&
               r.path !== '/settings' &&
               r.path !== '/design-system' &&
-              r.path !== '/analytics-demo',
+              r.path !== '/analytics-demo' &&
+              r.path !== '/analytics' &&
+              r.path !== '/imports',
           )
           .map((r) => (
             <Route
