@@ -1,0 +1,241 @@
+/* Customer intelligence: scoped, token-driven and responsive. */
+.riq-customers-page .riq-data-table table {
+  min-width: 800px;
+}
+.riq-customers-page .riq-data-table .riq-field {
+  min-width: min(100%, 200px);
+}
+.riq-money-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.riq-segment-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.riq-segment-label > span {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--segment-color, var(--chart-3));
+}
+[data-segment='champions'],
+[data-segment='recent_repeat'] {
+  --segment-color: var(--chart-2);
+}
+[data-segment='recent_buyers'] {
+  --segment-color: var(--chart-1);
+}
+[data-segment='less_recent_high_value'],
+[data-segment='less_recent_repeat'] {
+  --segment-color: var(--chart-4);
+}
+[data-segment='less_recent_buyers'] {
+  --segment-color: var(--chart-5);
+}
+[data-segment='mid_recency_repeat'],
+[data-segment='mid_recency'] {
+  --segment-color: var(--chart-3);
+}
+.riq-segment-head,
+.riq-segment-row {
+  display: grid;
+  grid-template-columns: minmax(145px, 1fr) minmax(110px, 1.1fr) minmax(120px, 0.65fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+.riq-segment-head {
+  padding: 0 var(--space-3);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.riq-segment-head span:last-child {
+  text-align: right;
+}
+.riq-segment-rows {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.riq-segment-row {
+  text-align: left;
+  min-width: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  cursor: pointer;
+}
+.riq-segment-row:hover {
+  background: var(--muted);
+}
+.riq-segment-row[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.riq-segment-measure {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.riq-segment-count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.riq-segment-count small {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.riq-segment-track {
+  display: block;
+  height: 7px;
+  border-radius: 100px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.riq-segment-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--segment-color, var(--primary));
+}
+.riq-segment-revenue {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.riq-score-code {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.riq-score-code > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 2px solid var(--chart-3);
+}
+.riq-score-code > span[data-score='1'],
+.riq-score-code > span[data-score='2'] {
+  border-color: var(--chart-4);
+}
+.riq-score-code > span[data-score='4'],
+.riq-score-code > span[data-score='5'] {
+  border-color: var(--chart-2);
+}
+.riq-customer-dialog {
+  width: min(920px, calc(100% - 32px));
+}
+.riq-customer-dialog .riq-dialog-heading h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.riq-profile-body {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.riq-profile-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.riq-profile-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.riq-profile-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.riq-profile-facts > div {
+  border: 1px solid var(--border);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.riq-profile-facts dt {
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+}
+.riq-profile-facts dd {
+  font-size: var(--text-sm);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.riq-profile-body h2 {
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  .riq-segment-head {
+    display: none;
+  }
+  .riq-segment-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .riq-segment-row .riq-segment-label {
+    grid-column: 1 / -1;
+  }
+  .riq-segment-revenue {
+    font-size: var(--text-sm);
+  }
+  .riq-profile-kpis,
+  .riq-profile-facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .riq-customer-dialog {
+    padding: var(--space-3);
+  }
+}
+@media (max-width: 400px) {
+  .riq-profile-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.riq-customer-controls {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  align-items: stretch;
+}
+@media (min-width: 1260px) {
+  .riq-customer-controls {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+  .riq-customer-controls .riq-live-heading > div:nth-child(2) {
+    flex: 1 1 130px;
+  }
+}
+.riq-customer-dialog .riq-dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--popover);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}

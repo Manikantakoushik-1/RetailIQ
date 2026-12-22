@@ -1,3 +1,4 @@
+import './customer-core.test.mjs'
 import './live-data-core.test.mjs'
 import test from 'node:test'
 import './command-core.test.mjs'

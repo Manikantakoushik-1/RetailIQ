@@ -98,8 +98,10 @@ def summary(session: Session, dataset_id: int, query: AnalyticsQuery):
     return session.execute(summary_statement(dataset_id, query)).mappings().one()
 
 
-def series_statement(dataset_id: int, query: SeriesQuery):
-    facts = order_facts(dataset_id, query)
+def series_statement(
+    dataset_id: int, query: SeriesQuery, *, customer_ids: Sequence[int] | None = None
+):
+    facts = order_facts(dataset_id, query, customer_ids=customer_ids)
     # date_trunc on TIMESTAMP WITHOUT TIME ZONE, explicitly converted to UTC.
     # This is independent of the PostgreSQL session/server time zone.
     bucket = cast(
@@ -113,8 +115,18 @@ def series_statement(dataset_id: int, query: SeriesQuery):
     )
 
 
-def series(session: Session, dataset_id: int, query: SeriesQuery):
-    return session.execute(series_statement(dataset_id, query)).mappings().all()
+def series(
+    session: Session,
+    dataset_id: int,
+    query: SeriesQuery,
+    *,
+    customer_ids: Sequence[int] | None = None,
+):
+    return (
+        session.execute(series_statement(dataset_id, query, customer_ids=customer_ids))
+        .mappings()
+        .all()
+    )
 
 
 def countries(session: Session, dataset_id: int, query: BreakdownQuery):
@@ -130,8 +142,14 @@ def countries(session: Session, dataset_id: int, query: BreakdownQuery):
     return session.execute(statement).mappings().all()
 
 
-def products(session: Session, dataset_id: int, query: BreakdownQuery):
-    facts = order_facts(dataset_id, query, by_product=True)
+def products(
+    session: Session,
+    dataset_id: int,
+    query: BreakdownQuery,
+    *,
+    customer_ids: Sequence[int] | None = None,
+):
+    facts = order_facts(dataset_id, query, by_product=True, customer_ids=customer_ids)
     metrics = metric_columns(facts)
     # Aggregate and rank product IDs first, then join the bounded result to metadata.
     ranked = (

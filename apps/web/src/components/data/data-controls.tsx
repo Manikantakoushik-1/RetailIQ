@@ -85,8 +85,10 @@ export function PageControls({
 export function DatasetPicker({
   selected,
   onSelect,
+  compact = false,
 }: {
   selected: Dataset | null
+  compact?: boolean
   onSelect: (value: Dataset | null) => void
 }) {
   const cursor = useCursor()
@@ -158,10 +160,12 @@ export function DatasetPicker({
       )}
       {selected && (
         <dl className="riq-live-meta">
-          <div>
-            <dt>Selected dataset</dt>
-            <dd>{selected.name}</dd>
-          </div>
+          {!compact && (
+            <div>
+              <dt>Selected dataset</dt>
+              <dd>{selected.name}</dd>
+            </div>
+          )}
           <div>
             <dt>Currency</dt>
             <dd>{selected.currency}</dd>

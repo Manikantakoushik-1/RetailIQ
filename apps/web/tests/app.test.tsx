@@ -59,8 +59,8 @@ describe('RetailIQ frontend foundation', () => {
     expect(await screen.findByText('Connected')).toBeInTheDocument()
   })
   it('shows honest placeholder for an unimplemented module', () => {
-    mount('/customers')
-    expect(screen.getByRole('heading', { name: 'Customers' })).toBeInTheDocument()
+    mount('/products')
+    expect(screen.getByRole('heading', { name: 'Products' })).toBeInTheDocument()
     expect(screen.getByText('Not available yet')).toBeInTheDocument()
   })
   it('navigates through the actual sidebar', async () => {

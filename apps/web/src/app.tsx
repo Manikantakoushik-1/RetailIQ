@@ -12,6 +12,7 @@ const DesignSystemPage = lazy(async () => ({
 const AnalyticsPlayground = lazy(() => import('@/pages/analytics-playground'))
 const LiveAnalytics = lazy(() => import('@/pages/live-analytics'))
 const DataImports = lazy(() => import('@/pages/data-imports'))
+const Customers = lazy(() => import('@/pages/customers'))
 export function App() {
   return (
     <Routes>
@@ -50,6 +51,14 @@ export function App() {
             </DeferredPage>
           }
         />
+        <Route
+          path="customers"
+          element={
+            <DeferredPage title="Customers">
+              <Customers />
+            </DeferredPage>
+          }
+        />
         {allRoutes
           .filter(
             (r) =>
@@ -58,7 +67,8 @@ export function App() {
               r.path !== '/design-system' &&
               r.path !== '/analytics-demo' &&
               r.path !== '/analytics' &&
-              r.path !== '/imports',
+              r.path !== '/imports' &&
+              r.path !== '/customers',
           )
           .map((r) => (
             <Route

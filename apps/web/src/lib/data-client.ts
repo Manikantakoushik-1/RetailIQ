@@ -374,3 +374,22 @@ export async function fetchAnalytics(
   }
 }
 export type Analytics = Awaited<ReturnType<typeof fetchAnalytics>>
+
+// Shared transport and strict decoders for lazy data workspaces.
+export {
+  invalid,
+  object,
+  text,
+  matches,
+  choice,
+  count,
+  boolean,
+  decimal,
+  date,
+  nullable,
+  list,
+  metrics,
+  get,
+  pathFor,
+  scope,
+}

@@ -8,13 +8,14 @@ const analyticKey = 'src/pages/analytics-playground.tsx'
 const showcaseKey = 'src/pages/design-system.tsx'
 const liveKey = 'src/pages/live-analytics.tsx'
 const importsKey = 'src/pages/data-imports.tsx'
+const customersKey = 'src/pages/customers.tsx'
 function manifest() {
   return {
     'index.html': {
       file: 'index.js',
       css: ['index.css'],
       imports: ['shared'],
-      dynamicImports: [analyticKey, showcaseKey, liveKey, importsKey],
+      dynamicImports: [analyticKey, showcaseKey, liveKey, importsKey, customersKey],
     },
     shared: { file: 'shared.js', css: ['shared.css'] },
     [analyticKey]: {
@@ -26,6 +27,7 @@ function manifest() {
     [showcaseKey]: { file: 'showcase.js', imports: ['shared'], isDynamicEntry: true },
     [liveKey]: { file: 'live.js', imports: ['shared'], isDynamicEntry: true },
     [importsKey]: { file: 'imports.js', imports: ['shared'], isDynamicEntry: true },
+    [customersKey]: { file: 'customers.js', imports: ['shared'], isDynamicEntry: true },
   }
 }
 const readAsset = (name) => Buffer.from(`fixture data ${name}`)
@@ -47,7 +49,7 @@ test('shared assets are not counted twice in lazy route transfer', () => {
   assert.equal(result.failures.length, 0)
 })
 test('bundle check rejects eager analytics and showcase imports', () => {
-  for (const key of [analyticKey, showcaseKey, liveKey, importsKey]) {
+  for (const key of [analyticKey, showcaseKey, liveKey, importsKey, customersKey]) {
     const input = manifest()
     input['index.html'].imports.push(key)
     assert.throws(() => analyzeBundle(input, readAsset), /deferred route/)

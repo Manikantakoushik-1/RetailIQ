@@ -47,7 +47,9 @@ def eligible_customers(
     return session.scalars(eligible_customer_statement(dataset_id, query, after)).all()
 
 
-def feature_statement(dataset_id: int, query: CustomerFeatureQuery, customer_ids: Sequence[int]):
+def cohort_feature_statement(
+    dataset_id: int, query: CustomerFeatureQuery, customer_ids: Sequence[int] | None = None
+):
     # Restrict order aggregation BEFORE grouping. An inner line join deduplicates
     # order frequency; returns contribute amounts but cannot reset recency.
     facts = order_facts(dataset_id, query, customer_ids=customer_ids)
@@ -62,10 +64,15 @@ def feature_statement(dataset_id: int, query: CustomerFeatureQuery, customer_ids
             *values.values(),
         )
         .select_from(facts)
+        .where(facts.c.customer_id.is_not(None))
         .group_by(facts.c.customer_id)
         .having(values["sale_orders"] > 0)
-        .order_by(facts.c.customer_id)
     )
+
+
+def feature_statement(dataset_id: int, query: CustomerFeatureQuery, customer_ids: Sequence[int]):
+    facts = cohort_feature_statement(dataset_id, query, customer_ids).subquery()
+    return select(facts).order_by(facts.c.customer_id)
 
 
 def features(
