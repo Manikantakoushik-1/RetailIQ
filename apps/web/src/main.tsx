@@ -8,7 +8,7 @@ import './styles.css'
 import './identity.css'
 import './components.css'
 import './shell.css'
-import './analytics.css'
+import './accessibility.css'
 const queryClient = new QueryClient()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

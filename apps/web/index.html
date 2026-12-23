@@ -6,6 +6,22 @@
     <meta name="description" content="RetailIQ customer intelligence workspace." />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/retailiq.svg" />
+    <!-- Resolve appearance before the first render. Keep this in sync with src/lib/theme.ts. -->
+    <script>
+      ;(() => {
+        let preference = 'system'
+        try {
+          preference = localStorage.getItem('retailiq-theme') || 'system'
+        } catch {
+          // Private browsing or storage restrictions must not block rendering.
+        }
+        const dark =
+          preference === 'dark' ||
+          (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
     <title>RetailIQ | Customer Intelligence</title>
   </head>
   <body>

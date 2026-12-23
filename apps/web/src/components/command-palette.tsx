@@ -78,13 +78,12 @@ export function CommandPalette() {
         <Button
           variant="outline"
           className="riq-search-trigger"
-          aria-label="Search navigation"
+          aria-label="Search navigation Ctrl K"
           title="Search navigation (Ctrl or Command + K)"
           aria-keyshortcuts="Control+k Meta+k"
         >
           <Search size={17} aria-hidden="true" />
-          <span>Search navigation</span>
-          <kbd>Ctrl K</kbd>
+          <span>Search navigation</span> <kbd>Ctrl K</kbd>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>

@@ -1,0 +1,86 @@
+{
+  ".github/workflows/quality.yml": {
+    "after": "02ce90a79768ab6b918c177d95070f0860671e765acd207ef897ff57b19ce002",
+    "before": "09b7b033f1298b93e9a1fd87d6109ac2127840b28ce9b33d9772d9df411d6634"
+  },
+  "apps/web/eslint.config.js": {
+    "after": "e09a10fbbdeb00ea224b036ed161f780fd7fc3cc014aa11925281cc8d623e248",
+    "before": "882323d96a94027ad2084831e3bae1653c905bf7f6cca588ae2ada3d67143b0c"
+  },
+  "apps/web/index.html": {
+    "after": "7df3d2cc201fbdeaafc73bf8a55c2c53e1cc37dde7f452bf1ee887113a96efba",
+    "before": "36378af21a2bd981c09883a6e6e304c3c940a8d4232a49e2a2faf532c0e7b3e6"
+  },
+  "apps/web/playwright.config.ts": {
+    "after": "4060f22cc6b1abd4551362c57c1d2d88d4ec4052748823e6e1eb413e35b9056c",
+    "before": null
+  },
+  "apps/web/scripts/check-bundle.mjs": {
+    "after": "d530ead14c3f8456c33f55ebc16fe330bcb01b442dcb85a94c1d75a5848090b2",
+    "before": null
+  },
+  "apps/web/src/accessibility.css": {
+    "after": "e3dc328f1949fd56e82c3a675f0206ad7c064faf3494aeacdd514c54c28e9823",
+    "before": null
+  },
+  "apps/web/src/app.tsx": {
+    "after": "e5ed252d51390e0e0d9223bb7cee1b08790df36dce9abe84eb7cee1e87a9ee1a",
+    "before": "51243a9a48b477bb0d199fad88035d023ef6869cc301f1566426fede5344184c"
+  },
+  "apps/web/src/components/analytics/revenue-chart.tsx": {
+    "after": "4b3559b277d5b239efbe3e58d9548e340ee05da0ff09f7ca59eb902ccb44e6e4",
+    "before": "ea37aa371a4c9bac6c4eca16b538547eb3a0cbb0b0a1568d3be3485119d8790a"
+  },
+  "apps/web/src/components/command-palette.tsx": {
+    "after": "0a19776f803e1dc7867c48dd9271dbf45e562bb8286e91fbec012e3612c653a2",
+    "before": "790518270edb0557a6ac58770965296a0272d3481a798ad7abd38004402e4201"
+  },
+  "apps/web/src/components/deferred-page.tsx": {
+    "after": "5d9602f1929e9d3e237e7aafc669265d82ca999d5bc10ee0d340d1983d975d5c",
+    "before": null
+  },
+  "apps/web/src/components/shell.tsx": {
+    "after": "11347157aa34062c86f0dd3abcd324296348637d45a4bcf011a097d542a947ce",
+    "before": "0042012841b7650974ea1f2d32f0b1a9e8d05459f75b40f5076749379aa297c2"
+  },
+  "apps/web/src/main.tsx": {
+    "after": "95513e19285471aac74c19547ebc43d365dfae756d69cd3f96d2b09b56bda29e",
+    "before": "210e4e765247981d84f5abf6b03b092f7524a37a6e491599cd98ee7a0cc25913"
+  },
+  "apps/web/src/pages/analytics-playground.tsx": {
+    "after": "b4aa5871e0d32317a8c6d96beb3079ac1c5a921bf12abdc5edb8784c6269ef4e",
+    "before": "a729e0184f36dcd42982f2ab031139b8a77b7c439bdc43333f45925dc534a006"
+  },
+  "apps/web/src/styles.css": {
+    "after": "d92801a4cb23e6a1916dfedd9a005e33b313a29d03db2a16758fa0681a98ffaa",
+    "before": "f12796e25f9258790cf76ee4ccb6694fc30bd3e35a8364721dc6406eb23fbac8"
+  },
+  "apps/web/tests/browser/accessibility.spec.ts": {
+    "after": "8a3bac4fa936f7c7b6a02158187862b5ac75d67d6580f64fecf6f73cc96f09a8",
+    "before": null
+  },
+  "apps/web/tests/performance-core.test.mjs": {
+    "after": "ac4b3371335645043bf4216ada4ab3e96bda4d983b21ec718a2b4970b4284f26",
+    "before": null
+  },
+  "apps/web/tests/performance.test.tsx": {
+    "after": "550f2162627692d28306eeeb56dc71aa692afab969667e8e7ff53cc4edec98ed",
+    "before": null
+  },
+  "apps/web/tests/shell.test.tsx": {
+    "after": "63b810ecde641c3cd586a3aa93f1ffab134311890a497a8757de30f42851cb98",
+    "before": "b4011c8b887fecdb365ba2d0167323f17ce737b1c10f690699c714262e8c094d"
+  },
+  "apps/web/vite.config.ts": {
+    "after": "285576e28e73a541d3a569e7bf4cffb85e8d57ed3c686df8aa5326ed3c089151",
+    "before": "1053b77981acbccfcaceb76b443d10e25054712a04b67c0e03a941df471dc584"
+  },
+  "docs/engineering/frontend-performance-accessibility.md": {
+    "after": "65178ff38357b568911dc0cde6a99c81348521d6810e777395de58d4f2c570c4",
+    "before": null
+  },
+  "scripts/check-quality.ps1": {
+    "after": "d47b3e670370bf78c2d8540ccc67e5ddef0cb0d217b16f0b9a8b01abdea1d51b",
+    "before": "3a4de02db9a4242db6a64e4bd337cbcea8c5caf600a89e5fcfa1709ab5cfe1b6"
+  }
+}

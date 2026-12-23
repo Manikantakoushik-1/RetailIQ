@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 export default [
   { ignores: ['dist/**', 'coverage/**', 'node_modules/**'] },
   {
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.tsx', 'vite.config.ts'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.tsx', 'tests/**/*.ts', 'vite.config.ts', 'playwright.config.ts'],
     languageOptions: { parser: tseslint.parser },
     plugins: { '@typescript-eslint': tseslint.plugin, 'react-hooks': reactHooks },
     rules: {

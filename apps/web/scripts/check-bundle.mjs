@@ -13,6 +13,8 @@ export const budgets = Object.freeze({
   liveAnalytics: 40 * KiB,
   dataImports: 35 * KiB,
   customers: 45 * KiB,
+  churn: 30 * KiB,
+  value: 30 * KiB,
 })
 
 // Follow static imports only. Dynamic imports are measured separately.
@@ -89,6 +91,8 @@ export function analyzeBundle(manifest, readAsset, limits = budgets) {
       limits.dataImports,
     ),
     customers: measureLazy('src/pages/customers.tsx', 'Customers incremental', limits.customers),
+    churn: measureLazy('src/pages/churn.tsx', 'Churn incremental', limits.churn),
+    value: measureLazy('src/pages/value.tsx', 'Value incremental', limits.value),
     failures,
   }
 }
@@ -107,17 +111,24 @@ function main() {
   const format = (bytes) => `${(bytes / KiB).toFixed(2)} KiB`
   console.table(
     Object.fromEntries(
-      ['initial', 'analytics', 'showcase', 'liveAnalytics', 'dataImports', 'customers'].map(
-        (key) => [
-          key,
-          {
-            JavaScript: format(result[key].js),
-            CSS: format(result[key].css),
-            'Estimated transfer': format(result[key].total),
-            Uncompressed: format(result[key].raw),
-          },
-        ],
-      ),
+      [
+        'initial',
+        'analytics',
+        'showcase',
+        'liveAnalytics',
+        'dataImports',
+        'customers',
+        'churn',
+        'value',
+      ].map((key) => [
+        key,
+        {
+          JavaScript: format(result[key].js),
+          CSS: format(result[key].css),
+          'Estimated transfer': format(result[key].total),
+          Uncompressed: format(result[key].raw),
+        },
+      ]),
     ),
   )
   if (result.failures.length) {

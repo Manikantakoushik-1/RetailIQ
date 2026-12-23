@@ -39,7 +39,7 @@ function mount() {
 }
 
 async function openPalette() {
-  fireEvent.click(screen.getByRole('button', { name: 'Search navigation' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Search navigation Ctrl K' }))
   return screen.findByRole('combobox', { name: 'Find a page' })
 }
 
@@ -75,7 +75,7 @@ describe('Advanced application shell', () => {
   })
   it('closes with Escape and restores focus to the trigger', async () => {
     mount()
-    const trigger = screen.getByRole('button', { name: 'Search navigation' })
+    const trigger = screen.getByRole('button', { name: 'Search navigation Ctrl K' })
     trigger.focus()
     const field = await openPalette()
     fireEvent.keyDown(field, { key: 'Escape' })

@@ -26,3 +26,4 @@
 *.pdf binary
 *.xlsx binary
 *.zip binary
+*.svg text eol=lf

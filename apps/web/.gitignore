@@ -1,0 +1,4 @@
+# Playwright generated diagnostics
+/test-results/
+/playwright-report/
+/playwright/.cache/

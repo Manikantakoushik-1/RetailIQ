@@ -13,6 +13,8 @@ const AnalyticsPlayground = lazy(() => import('@/pages/analytics-playground'))
 const LiveAnalytics = lazy(() => import('@/pages/live-analytics'))
 const DataImports = lazy(() => import('@/pages/data-imports'))
 const Customers = lazy(() => import('@/pages/customers'))
+const Churn = lazy(() => import('@/pages/churn'))
+const Value = lazy(() => import('@/pages/value'))
 export function App() {
   return (
     <Routes>
@@ -59,6 +61,22 @@ export function App() {
             </DeferredPage>
           }
         />
+        <Route
+          path="churn"
+          element={
+            <DeferredPage title="Churn intelligence">
+              <Churn />
+            </DeferredPage>
+          }
+        />
+        <Route
+          path="value"
+          element={
+            <DeferredPage title="Customer value">
+              <Value />
+            </DeferredPage>
+          }
+        />
         {allRoutes
           .filter(
             (r) =>
@@ -68,7 +86,9 @@ export function App() {
               r.path !== '/analytics-demo' &&
               r.path !== '/analytics' &&
               r.path !== '/imports' &&
-              r.path !== '/customers',
+              r.path !== '/customers' &&
+              r.path !== '/churn' &&
+              r.path !== '/value',
           )
           .map((r) => (
             <Route

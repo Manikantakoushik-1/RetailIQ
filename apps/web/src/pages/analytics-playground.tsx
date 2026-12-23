@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import '../analytics.css'
 import { Banknote, ShoppingBag, Users, Receipt } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { MetricCard } from '@/components/analytics/metric-card'
@@ -106,18 +107,8 @@ export default function AnalyticsPlayground() {
         />
       </div>
       <div className="riq-chart-grid">
-        <RevenueChart
-          key={`month:${month}:${country}`}
-          title="Monthly revenue"
-          kind="line"
-          points={trend}
-        />
-        <RevenueChart
-          key={`country:${month}:${country}`}
-          title="Revenue by country"
-          kind="bar"
-          points={distribution}
-        />
+        <RevenueChart title="Monthly revenue" kind="line" points={trend} />
+        <RevenueChart title="Revenue by country" kind="bar" points={distribution} />
       </div>
       <DataTable
         key={`${month}:${country}`}

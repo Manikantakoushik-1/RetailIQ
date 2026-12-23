@@ -1,0 +1,91 @@
+.riq-churn-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: var(--space-4);
+}
+.riq-churn-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.riq-churn-matrix > div {
+  display: grid;
+  gap: var(--space-2);
+  background: var(--muted);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.riq-churn-matrix span {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+.riq-churn-matrix strong {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+.riq-churn-version {
+  overflow-wrap: anywhere;
+}
+.riq-churn-risk {
+  display: grid;
+  min-width: 105px;
+  gap: var(--space-1);
+}
+.riq-churn-risk progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--primary);
+}
+
+/* Keep tables readable without forcing the workspace outside the viewport. */
+.riq-churn-page .riq-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.riq-churn-page .riq-table-scroll caption {
+  text-align: left;
+  padding: var(--space-3);
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.riq-churn-page .riq-table-scroll th,
+.riq-churn-page .riq-table-scroll td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.riq-churn-page .riq-table-scroll thead {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.riq-churn-page .riq-table-scroll tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.riq-churn-page .riq-table-scroll tbody tr:hover {
+  background: var(--muted);
+}
+.riq-churn-page .riq-table-scroll td {
+  white-space: nowrap;
+}
+.riq-churn-risk progress {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--muted);
+}
+.riq-churn-risk progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+.riq-churn-risk progress::-webkit-progress-value {
+  background: var(--chart-1);
+  border-radius: var(--radius-control);
+}
+.riq-churn-risk progress::-moz-progress-bar {
+  background: var(--chart-1);
+  border-radius: var(--radius-control);
+}

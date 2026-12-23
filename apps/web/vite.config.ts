@@ -7,6 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   envDir: fileURLToPath(new URL('../../', import.meta.url)),
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  build: { manifest: true },
   server: { host: 'localhost', port: 5174, strictPort: true },
-  test: { environment: 'jsdom', include: ['tests/**/*.test.tsx'] },
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.tsx'],
+    coverage: { include: ['src/**/*.{ts,tsx}'] },
+  },
 })

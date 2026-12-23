@@ -16,6 +16,56 @@ type ChartOption = ComposeOption<
   LineSeriesOption | BarSeriesOption | GridComponentOption | TooltipComponentOption
 >
 
+function chartOptions(
+  element: HTMLDivElement,
+  kind: 'line' | 'bar',
+  points: ChartPoint[],
+): ChartOption {
+  const css = getComputedStyle(element)
+  const color = (token: string) => css.getPropertyValue(token).trim()
+  const data = points.map((p) => p.valuePence / 100)
+  const series: LineSeriesOption | BarSeriesOption =
+    kind === 'line'
+      ? {
+          type: 'line',
+          data,
+          symbolSize: 7,
+          lineStyle: { width: 3 },
+          itemStyle: { color: color('--chart-1') },
+        }
+      : {
+          type: 'bar',
+          data,
+          barMaxWidth: 42,
+          itemStyle: { color: color('--chart-2'), borderRadius: [4, 4, 0, 0] },
+        }
+  const option: ChartOption = {
+    animation: false,
+    textStyle: { color: color('--foreground'), fontFamily: color('--font-sans') },
+    grid: { left: 12, right: 16, top: 22, bottom: 12, containLabel: true },
+    tooltip: {
+      trigger: 'axis',
+      renderMode: 'richText',
+      valueFormatter: (value) =>
+        typeof value === 'number' ? formatGBP(Math.round(value * 100)) : '—',
+    },
+    xAxis: {
+      type: 'category',
+      data: points.map((p) => p.label),
+      axisLabel: { color: color('--muted-foreground'), hideOverlap: true },
+      axisLine: { lineStyle: { color: color('--border') } },
+    },
+    yAxis: {
+      type: 'value',
+      min: 0,
+      axisLabel: { color: color('--muted-foreground'), formatter: '£{value}' },
+      splitLine: { lineStyle: { color: color('--border') } },
+    },
+    series: [series],
+  }
+  return option
+}
+
 export function RevenueChart({
   title,
   kind,
@@ -26,69 +76,31 @@ export function RevenueChart({
   points: ChartPoint[]
 }) {
   const host = useRef<HTMLDivElement>(null)
+  const chart = useRef<ReturnType<typeof init> | null>(null)
+  const update = useRef<(() => void) | null>(null)
   const [failed, setFailed] = useState(false)
+  const hasPoints = points.length > 0
+
+  // Keep the renderer and observers alive when data or theme changes.
   useEffect(() => {
     const element = host.current
-    if (!element || !points.length) return
-    let chart: ReturnType<typeof init> | undefined
+    if (!element || !hasPoints) return
+    let instance: ReturnType<typeof init> | undefined
     let resize: ResizeObserver | undefined
     let theme: MutationObserver | undefined
     const cleanup = () => {
       resize?.disconnect()
       theme?.disconnect()
-      chart?.dispose()
+      instance?.dispose()
+      chart.current = null
     }
+    setFailed(false)
     try {
-      chart = init(element, undefined, { renderer: 'svg' })
-      const update = () => {
-        const css = getComputedStyle(element)
-        const color = (token: string) => css.getPropertyValue(token).trim()
-        const data = points.map((p) => p.valuePence / 100)
-        const series: LineSeriesOption | BarSeriesOption =
-          kind === 'line'
-            ? {
-                type: 'line',
-                data,
-                symbolSize: 7,
-                lineStyle: { width: 3 },
-                itemStyle: { color: color('--chart-1') },
-              }
-            : {
-                type: 'bar',
-                data,
-                barMaxWidth: 42,
-                itemStyle: { color: color('--chart-2'), borderRadius: [4, 4, 0, 0] },
-              }
-        const option: ChartOption = {
-          animation: false,
-          textStyle: { color: color('--foreground'), fontFamily: color('--font-sans') },
-          grid: { left: 12, right: 16, top: 22, bottom: 12, containLabel: true },
-          tooltip: {
-            trigger: 'axis',
-            renderMode: 'richText',
-            valueFormatter: (value) =>
-              typeof value === 'number' ? formatGBP(Math.round(value * 100)) : '—',
-          },
-          xAxis: {
-            type: 'category',
-            data: points.map((p) => p.label),
-            axisLabel: { color: color('--muted-foreground'), hideOverlap: true },
-            axisLine: { lineStyle: { color: color('--border') } },
-          },
-          yAxis: {
-            type: 'value',
-            min: 0,
-            axisLabel: { color: color('--muted-foreground'), formatter: '£{value}' },
-            splitLine: { lineStyle: { color: color('--border') } },
-          },
-          series: [series],
-        }
-        chart?.setOption(option, true)
-      }
-      update()
-      resize = new ResizeObserver(() => chart?.resize())
+      instance = init(element, undefined, { renderer: 'svg' })
+      chart.current = instance
+      resize = new ResizeObserver(() => instance?.resize())
       resize.observe(element)
-      theme = new MutationObserver(update)
+      theme = new MutationObserver(() => update.current?.())
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     } catch {
       cleanup()
@@ -96,7 +108,27 @@ export function RevenueChart({
       return
     }
     return cleanup
+  }, [hasPoints])
+
+  useEffect(() => {
+    const element = host.current
+    const instance = chart.current
+    if (!element || !instance) return
+    const apply = () => {
+      try {
+        instance.setOption(chartOptions(element, kind, points), true)
+        setFailed(false)
+      } catch {
+        setFailed(true)
+      }
+    }
+    update.current = apply
+    apply()
+    return () => {
+      update.current = null
+    }
   }, [kind, points])
+
   return (
     <Card className="riq-revenue-chart">
       <h2>{title}</h2>

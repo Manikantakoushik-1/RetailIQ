@@ -1,0 +1,57 @@
+/* Focus and interaction improvements. Colors continue to come from the design system. */
+html {
+  scroll-padding-block-start: 96px;
+}
+
+.main-content:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.riq-route-status {
+  min-block-size: 180px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  color: var(--foreground);
+  padding-block: var(--space-4);
+}
+
+.riq-route-status h1 {
+  font-size: var(--text-display);
+}
+
+.riq-revenue-chart summary,
+.riq-data-table th button {
+  min-block-size: 24px;
+  min-inline-size: 24px;
+}
+
+.riq-revenue-chart summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  html {
+    scroll-padding-block-start: 144px;
+  }
+}
+
+/* At narrow widths, a wrapping sticky header can obstruct focused content. */
+@media (max-width: 480px) {
+  .topbar {
+    position: relative;
+  }
+
+  html {
+    scroll-padding-block-start: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

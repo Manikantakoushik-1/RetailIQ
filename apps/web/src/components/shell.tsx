@@ -35,6 +35,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 key={item.path}
                 to={item.path}
                 title={item.label}
+                aria-label={item.label}
                 end={item.path === '/'}
                 onClick={onNavigate}
                 className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
@@ -105,13 +106,21 @@ export function Shell() {
   }, [])
   return (
     <div className={`app-shell${collapsed ? ' sidebar-collapsed' : ''}`}>
-      <a className="skip-link" href="#main-content">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault()
+          main.current?.focus({ preventScroll: true })
+          main.current?.scrollIntoView?.({ block: 'start' })
+        }}
+      >
         Skip to content
       </a>
       <aside className="desktop-sidebar">
         <Sidebar />
       </aside>
-      <dialog ref={dialog} className="mobile-drawer" aria-label="Navigation">
+      <dialog ref={dialog} id="mobile-navigation" className="mobile-drawer" aria-label="Navigation">
         <Button
           variant="ghost"
           className="drawer-close"
@@ -129,6 +138,8 @@ export function Shell() {
               variant="ghost"
               className="mobile-menu"
               aria-label="Open navigation"
+              aria-haspopup="dialog"
+              aria-controls="mobile-navigation"
               onClick={() => dialog.current?.showModal()}
             >
               <Menu size={21} />

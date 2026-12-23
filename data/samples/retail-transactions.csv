@@ -1,0 +1,6 @@
+line_id,order_id,customer_id,product_id,product_name,category,ordered_at,kind,country,quantity,unit_price
+L001,O001,C001,P001,Cotton tote,Accessories,2025-01-01T12:00:00Z,sale,United Kingdom,2,10.25
+L002,O001,C001,P002,Notebook,Stationery,2025-01-01T12:00:00Z,sale,United Kingdom,1,5.00
+L003,O002,,P003,Pen set,Stationery,2025-01-02T10:30:00Z,sale,United Kingdom,3,4.50
+L004,R001,C001,P001,Cotton tote,Accessories,2025-01-03T12:00:00Z,return,United Kingdom,1,10.25
+L001,O001,C001,P001,Cotton tote,Accessories,2025-01-01T12:00:00Z,sale,United Kingdom,2,10.2500
