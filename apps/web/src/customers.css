@@ -239,3 +239,11 @@
   padding-block: var(--space-2);
   border-bottom: 1px solid var(--border);
 }
+
+.riq-rec-insight-value {
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

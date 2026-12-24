@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/ui/feedback'
 import { DataError, LiveTable, dataQueryOptions } from '@/components/data/data-controls'
 import { LiveRevenueChart } from '@/components/data/live-charts'
 import { MetricCard } from '@/components/analytics/metric-card'
+import { CustomerInsights } from '@/components/customers/customer-insights'
 import { API_BASE } from '@/lib/status-query'
 import { formatMoney, type Dataset } from '@/lib/data-client'
 import {
@@ -139,9 +140,15 @@ function ProfileBody({
           ))}
         </LiveTable>
       </Card>
+      <CustomerInsights
+        key={selected.id + ':' + id + ':' + window.end}
+        dataset={selected}
+        id={id}
+        cutoff={window.end}
+      />
       <p className="riq-analytics-muted">
-        Profile data and scores share one database snapshot. Observed behavior only; no predicted
-        churn or lifetime value.
+        Historical profile data and RFM scores share one database snapshot. Optional model insights
+        are fetched independently.
       </p>
     </div>
   )

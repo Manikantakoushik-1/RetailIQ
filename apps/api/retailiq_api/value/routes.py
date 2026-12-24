@@ -35,11 +35,9 @@ class ModelStatus(Strict):
     model: ModelInfo | None
 
 
-class PredictionQuery(Strict):
+class PredictionRequest(Strict):
     as_of: date
     model_id: str = Field(pattern=r"^[a-f0-9]{64}$")
-    limit: int = Field(default=25, ge=1, le=100)
-    cursor: str | None = Field(default=None, min_length=1, max_length=512)
 
     @field_validator("as_of", mode="before")
     @classmethod
@@ -48,6 +46,11 @@ class PredictionQuery(Strict):
         if not MIN_DATE <= result <= MAX_DATE:
             raise ValueError("Invalid cutoff")
         return result
+
+
+class PredictionQuery(PredictionRequest):
+    limit: int = Field(default=25, ge=1, le=100)
+    cursor: str | None = Field(default=None, min_length=1, max_length=512)
 
 
 class Prediction(Strict):
@@ -65,6 +68,15 @@ class PredictionPage(Strict):
     currency: str
     items: list[Prediction]
     next_cursor: str | None
+
+
+class PredictionDetail(Strict):
+    model_id: str
+    dataset_slug: str
+    as_of: date
+    horizon: int
+    currency: str
+    prediction: Prediction
 
 
 def active(dataset):
@@ -98,45 +110,60 @@ def metadata(reader, slug):
         )
 
 
+def prediction_context(session, dataset, query):
+    result = active(dataset)
+    if not result or result[0] != query.model_id:
+        raise HTTPException(status_code=409)
+    mid, model = result
+    if query.as_of < model.plan.observed_through or query.as_of < MIN_DATE + timedelta(
+        days=model.plan.lookback
+    ):
+        raise HTTPException(status_code=422)
+    if not coverage_available(session, dataset.id, query.as_of):
+        raise HTTPException(status_code=422)
+    return mid, model, window(query.as_of, model.plan.lookback)
+
+
+def score_customer(row, q, model):
+    customer = feature(row, q)
+    values = vector(customer.rfm)
+    try:
+        rate = amount(customer.metrics.gross_sales) * model.plan.horizon / model.plan.lookback
+    except ValueError:
+        raise HTTPException(status_code=422) from None
+    p = estimate(model.parameters, model.target_mean, model.target_scale, values)
+    return Prediction(
+        customer_id=customer.customer_id, rfm=customer.rfm, expected_gross=p, historical_rate=rate
+    )
+
+
+def predict_customer(reader, slug, customer_id, query):
+    with reader.snapshot() as session:
+        dataset = require_dataset(session, slug)
+        mid, model, q = prediction_context(session, dataset, query)
+        rows = features(session, dataset.id, q, [customer_id])
+        if not rows:
+            raise HTTPException(status_code=404)
+        return PredictionDetail(
+            model_id=mid,
+            dataset_slug=slug,
+            as_of=query.as_of,
+            horizon=model.plan.horizon,
+            currency=model.currency,
+            prediction=score_customer(rows[0], q, model),
+        )
+
+
 def predict(reader, slug, query):
     with reader.snapshot() as session:
         dataset = require_dataset(session, slug)
-        result = active(dataset)
-        if not result or result[0] != query.model_id:
-            raise HTTPException(status_code=409)
-        mid, model = result
-        if query.as_of < model.plan.observed_through or query.as_of < MIN_DATE + timedelta(
-            days=model.plan.lookback
-        ):
-            raise HTTPException(status_code=422)
-        if not coverage_available(session, dataset.id, query.as_of):
-            raise HTTPException(status_code=422)
-        q = CustomerFeaturePageQuery(
-            **window(query.as_of, model.plan.lookback).model_dump(), limit=query.limit
-        )
+        mid, model, scope = prediction_context(session, dataset, query)
+        q = CustomerFeaturePageQuery(**scope.model_dump(), limit=query.limit)
         digest = scope_digest("value-v1", slug, {"model_id": mid, "as_of": query.as_of.isoformat()})
         after = decode_cursor(query.cursor, digest)
         ids = eligible_customers(session, dataset.id, q, after)
         visible = ids[: q.limit]
-        items = []
-        for row in features(session, dataset.id, q, visible):
-            customer = feature(row, q)
-            values = vector(customer.rfm)
-            try:
-                rate = (
-                    amount(customer.metrics.gross_sales) * model.plan.horizon / model.plan.lookback
-                )
-            except ValueError:
-                raise HTTPException(status_code=422) from None
-            p = estimate(model.parameters, model.target_mean, model.target_scale, values)
-            items.append(
-                Prediction(
-                    customer_id=customer.customer_id,
-                    rfm=customer.rfm,
-                    expected_gross=p,
-                    historical_rate=rate,
-                )
-            )
+        items = [score_customer(row, q, model) for row in features(session, dataset.id, q, visible)]
         return PredictionPage(
             model_id=mid,
             dataset_slug=slug,
