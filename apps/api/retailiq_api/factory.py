@@ -13,6 +13,7 @@ from .data.segment_routes import router as segment_router
 from .errors import register_exception_handlers
 from .middleware import ExceptionBoundaryMiddleware, RequestContextMiddleware
 from .ml.routes import router as churn_router
+from .recommendations.routes import router as recommendation_router
 from .routes import health_router, v1_router
 from .value.routes import router as value_router
 
@@ -53,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(segment_router, prefix=settings.api_prefix)
         app.include_router(churn_router, prefix=settings.api_prefix)
         app.include_router(value_router, prefix=settings.api_prefix)
+        app.include_router(recommendation_router, prefix=settings.api_prefix)
 
     # Starlette's last-added user middleware runs first on the request.
     app.add_middleware(ExceptionBoundaryMiddleware)

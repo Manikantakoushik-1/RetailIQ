@@ -11,6 +11,7 @@ const importsKey = 'src/pages/data-imports.tsx'
 const customersKey = 'src/pages/customers.tsx'
 const churnKey = 'src/pages/churn.tsx'
 const valueKey = 'src/pages/value.tsx'
+const recommendationKey = 'src/pages/recommendations.tsx'
 function manifest() {
   return {
     'index.html': {
@@ -25,6 +26,7 @@ function manifest() {
         customersKey,
         churnKey,
         valueKey,
+        recommendationKey,
       ],
     },
     shared: { file: 'shared.js', css: ['shared.css'] },
@@ -37,6 +39,7 @@ function manifest() {
     [showcaseKey]: { file: 'showcase.js', imports: ['shared'], isDynamicEntry: true },
     [liveKey]: { file: 'live.js', imports: ['shared'], isDynamicEntry: true },
     [importsKey]: { file: 'imports.js', imports: ['shared'], isDynamicEntry: true },
+    [recommendationKey]: { file: 'recommendations.js', imports: ['shared'], isDynamicEntry: true },
     [valueKey]: { file: 'value.js', imports: ['shared'], isDynamicEntry: true },
     [churnKey]: { file: 'churn.js', imports: ['shared'], isDynamicEntry: true },
     [customersKey]: { file: 'customers.js', imports: ['shared'], isDynamicEntry: true },
@@ -69,6 +72,7 @@ test('bundle check rejects eager analytics and showcase imports', () => {
     customersKey,
     churnKey,
     valueKey,
+    recommendationKey,
   ]) {
     const input = manifest()
     input['index.html'].imports.push(key)

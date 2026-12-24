@@ -1,3 +1,4 @@
+import './recommendations-core.test.mjs'
 import './value-core.test.mjs'
 import './churn-core.test.mjs'
 import './customer-core.test.mjs'
