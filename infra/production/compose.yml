@@ -1,0 +1,74 @@
+# Separate local, synthetic-data deployment. Only loopback HTTP is published.
+name: retailiq-private
+x-image: &application
+  image: retailiq-private:phase9
+  build:
+    context: ../..
+    dockerfile: infra/production/Dockerfile
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [private]
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: retailiq_deploy
+      POSTGRES_USER: retailiq_owner
+      POSTGRES_PASSWORD: ${RETAILIQ_OWNER_PASSWORD:?Run scripts/start-private.ps1}
+    volumes:
+      - private_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U retailiq_owner -d retailiq_deploy"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [private]
+    restart: unless-stopped
+    mem_limit: 768m
+  provision:
+    <<: *application
+    environment:
+      RETAILIQ_DATABASE_URL: postgresql+psycopg://retailiq_owner:${RETAILIQ_OWNER_PASSWORD:?required}@db:5432/retailiq_deploy?sslmode=disable
+      RETAILIQ_READER_PASSWORD: ${RETAILIQ_READER_PASSWORD:?required}
+    volumes:
+      - model_artifacts:/artifacts
+    command: [python, provision.py]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+  app:
+    <<: *application
+    environment:
+      APP_ENV: development
+      API_HOST: 127.0.0.1
+      APP_DEBUG: "false"
+      FRONTEND_URL: http://127.0.0.1:8080
+      RETAILIQ_DATABASE_URL: postgresql+psycopg://retailiq_reader:${RETAILIQ_READER_PASSWORD:?required}@db:5432/retailiq_deploy?sslmode=disable
+      RETAILIQ_VIEWER_PASSWORD: ${RETAILIQ_VIEWER_PASSWORD:?required}
+      DB_POOL_SIZE: "5"
+      DB_MAX_OVERFLOW: "3"
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    volumes:
+      - model_artifacts:/artifacts:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    mem_limit: 768m
+    stop_grace_period: 30s
+networks:
+  private:
+    driver: bridge
+volumes:
+  private_data:
+  model_artifacts:

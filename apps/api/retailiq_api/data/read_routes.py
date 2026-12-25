@@ -45,7 +45,13 @@ def service(request: Request, response: Response) -> ReadService:
         is_local = ip_address(peer).is_loopback
     except ValueError:
         is_local = peer == "testclient" and request.app.state.settings.app_env == "test"
-    if not is_local:
+    # Only the dedicated authenticated ASGI gateway can set this scope marker.
+    # No request header, proxy address, or configuration flag grants this access.
+    private_authenticated = (
+        getattr(request.app.state, "private_gateway", False) is True
+        and request.scope.get("retailiq.private_authenticated") is True
+    )
+    if not is_local and not private_authenticated:
         raise HTTPException(status_code=403)
     database = request.app.state.database
     if database is None:

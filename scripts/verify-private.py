@@ -1,0 +1,168 @@
+"""Verify the separate deployment without exposing viewer credentials."""
+
+import argparse
+import base64
+import json
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "http://127.0.0.1:8080"
+SUMMARY = (
+    "/api/v1/datasets/retail-demo/analytics/summary?start=2025-01-01&end=2025-01-04"
+)
+
+
+def password():
+    values = (
+        (ROOT / "infra/production/.env.local")
+        .read_text(encoding="utf-8-sig")
+        .splitlines()
+    )
+    matches = [
+        line.split("=", 1)[1]
+        for line in values
+        if line.startswith("RETAILIQ_VIEWER_PASSWORD=")
+    ]
+    if len(matches) != 1 or not re.fullmatch("[a-f0-9]{64}", matches[0]):
+        raise RuntimeError("Invalid viewer configuration")
+    return matches[0]
+
+
+def request(path, secret=None, method="GET"):
+    headers = {}
+    if secret:
+        headers["Authorization"] = (
+            "Basic " + base64.b64encode(("viewer:" + secret).encode()).decode()
+        )
+    req = Request(BASE + path, headers=headers, method=method)
+    try:
+        with urlopen(req, timeout=10) as response:
+            return response.status, response.headers, response.read()
+    except HTTPError as error:
+        return error.code, error.headers, error.read()
+
+
+def check(secret, expect_demo, unavailable, expect_models=False):
+    def expect(path, code, auth=secret, method="GET"):
+        status, headers, body = request(path, auth, method)
+        if status != code:
+            raise RuntimeError(
+                f"Expected {code}, got {status} for {path.split('?')[0]}"
+            )
+        if not headers.get("X-Request-ID"):
+            raise RuntimeError("Missing request ID")
+        return headers, body
+
+    expect("/health/live", 200, None)
+    expect("/", 401, None)
+    expect("/api/v1/datasets", 401, None)
+    expect("/metrics", 401, None)
+    expect("/api/v1/status", 401, "wrong")
+    expect("/api/v1/status", 405, method="POST")
+    expect("/docs", 404)
+    expect("/api/v1/not-real", 404)
+    expect("/health/ready", 503 if unavailable else 200)
+    if unavailable:
+        expect("/api/v1/datasets", 503)
+    else:
+        expect("/", 200)
+        expect("/customers", 200)
+        expect("/api/v1/status", 200)
+        headers, _ = expect("/api/v1/datasets", 200)
+        if headers.get("Cache-Control") != "no-store":
+            raise RuntimeError("Business-data response is cacheable")
+        if expect_demo:
+            _, body = expect(SUMMARY, 200)
+            payload = json.loads(body)["metrics"]
+            if Decimal(str(payload["gross_sales"])) != Decimal("39.0000") or Decimal(
+                str(payload["net_revenue"])
+            ) != Decimal("28.7500"):
+                raise RuntimeError("Synthetic analytics reconciliation failed")
+        if expect_models:
+            for dataset, module in (
+                ("retail-churn-demo", "churn"),
+                ("retail-churn-demo", "value"),
+                ("retail-recommendation-demo", "recommendations"),
+            ):
+                _, body = expect(f"/api/v1/datasets/{dataset}/{module}/model", 200)
+                if json.loads(body).get("model") is None:
+                    raise RuntimeError(f"No active {module} model")
+    _, metrics = expect("/metrics", 200)
+    if (
+        b"retailiq_gateway_requests_total" not in metrics
+        or b"retailiq_gateway_duration_seconds_bucket" not in metrics
+    ):
+        raise RuntimeError("Missing gateway metrics")
+    print(
+        "[PASS] Authentication, read-only boundary, readiness, route handling and metrics"
+        + (", database failure" if unavailable else "")
+    )
+
+
+def benchmark(secret, count, concurrency, analytics):
+    path = SUMMARY if analytics else "/api/v1/status"
+
+    def one(_):
+        start = time.perf_counter()
+        try:
+            status, _, _ = request(path, secret)
+        except OSError:
+            status = 0
+        return status, (time.perf_counter() - start) * 1000
+
+    start = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=concurrency) as pool:
+        results = list(pool.map(one, range(count)))
+    wall = time.perf_counter() - start
+    latencies = sorted(ms for _, ms in results)
+    statuses = {}
+    for status, _ in results:
+        statuses[str(status)] = statuses.get(str(status), 0) + 1
+    report = {
+        "target": path.split("?")[0],
+        "requests": count,
+        "concurrency": concurrency,
+        "wall_seconds": round(wall, 3),
+        "requests_per_second": round(count / wall, 2),
+        "p50_ms": round(latencies[(count - 1) // 2], 2),
+        "p95_ms": round(latencies[(95 * count + 99) // 100 - 1], 2),
+        "p99_ms": round(latencies[(99 * count + 99) // 100 - 1], 2),
+        "status_counts": statuses,
+    }
+    print(json.dumps(report, indent=2))
+    if any(code not in ("200", "429", "503") for code in statuses) or not statuses.get(
+        "200"
+    ):
+        raise RuntimeError("Unexpected failures; inspect the report")
+    print(
+        "429/503 may be deliberate admission shedding or dependency failure; investigate before capacity claims."
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expect-demo", action="store_true")
+    parser.add_argument("--expect-db-down", action="store_true")
+    parser.add_argument("--expect-models", action="store_true")
+    parser.add_argument("--load", type=int, choices=range(1, 1001), metavar="1..1000")
+    parser.add_argument(
+        "--concurrency", type=int, choices=range(1, 33), default=4, metavar="1..32"
+    )
+    parser.add_argument("--analytics", action="store_true")
+    args = parser.parse_args()
+    secret = password()
+    check(secret, args.expect_demo, args.expect_db_down, args.expect_models)
+    if args.load:
+        if args.expect_db_down:
+            parser.error("Load test requires a ready database")
+        benchmark(secret, args.load, args.concurrency, args.analytics)
+
+
+if __name__ == "__main__":
+    main()

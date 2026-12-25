@@ -1,0 +1,40 @@
+name: RetailIQ Private Deployment
+on:
+  push:
+    paths: ['apps/**', 'infra/production/**', 'scripts/verify-private.py', '.github/workflows/private-deployment.yml']
+  pull_request:
+    paths: ['apps/**', 'infra/production/**', 'scripts/verify-private.py', '.github/workflows/private-deployment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Generate disposable local credentials
+        run: |
+          umask 077
+          python - <<'PY'
+          from secrets import token_hex
+          from pathlib import Path
+          Path('infra/production/.env.local').write_text(''.join(f'RETAILIQ_{k}_PASSWORD={token_hex(32)}\n' for k in ('OWNER','READER','VIEWER')))
+          PY
+      - name: Validate and start private deployment
+        run: |
+          docker compose --env-file infra/production/.env.local -f infra/production/compose.yml config --quiet
+          docker compose --env-file infra/production/.env.local -f infra/production/compose.yml up --build -d
+      - name: Wait and seed
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          docker compose --env-file infra/production/.env.local -f infra/production/compose.yml run --rm --no-deps provision python -m retailiq_api.data.ingest_cli import --file /srv/sample.csv --dataset retail-demo --name "Synthetic retail demo" --currency GBP --source-timezone UTC
+          python scripts/verify-private.py --expect-demo
+      - name: Tear down disposable stack
+        if: always()
+        run: docker compose --env-file infra/production/.env.local -f infra/production/compose.yml down --volumes
