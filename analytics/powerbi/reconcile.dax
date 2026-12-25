@@ -1,0 +1,15 @@
+// Run in DAX Query View after creating measures. Every delta must equal zero.
+// No report filters; this checks exact fixed-decimal amounts and distinct order counts.
+EVALUATE
+ROW(
+    "gross_delta", [Gross Sales] - MAX(Snapshot[gross_sales]),
+    "return_delta", [Return Amount] - MAX(Snapshot[return_amount]),
+    "net_delta", [Net Revenue] - MAX(Snapshot[net_revenue]),
+    "sale_order_delta", [Sale Orders] - MAX(Snapshot[sale_orders]),
+    "return_order_delta", [Return Orders] - MAX(Snapshot[return_orders]),
+    "transactions_delta", [Transactions] - MAX(Snapshot[transactions]),
+    "line_delta", [Line Items] - MAX(Snapshot[line_items]),
+    "units_sold_delta", [Units Sold] - MAX(Snapshot[units_sold]),
+    "units_returned_delta", [Units Returned] - MAX(Snapshot[units_returned]),
+    "net_units_delta", [Net Units] - MAX(Snapshot[net_units])
+)

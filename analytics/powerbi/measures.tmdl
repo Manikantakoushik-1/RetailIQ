@@ -1,0 +1,125 @@
+createOrReplace
+	ref table FactSales
+		measure 'Gross Sales' = COALESCE(CALCULATE(SUM(FactSales[amount]), KEEPFILTERS(FactSales[kind] = "sale")), 0)
+			formatString: #,##0.0000
+			displayFolder: Executive sales
+
+		measure 'Return Amount' = COALESCE(CALCULATE(SUM(FactSales[amount]), KEEPFILTERS(FactSales[kind] = "return")), 0)
+			formatString: #,##0.0000
+			displayFolder: Executive sales
+
+		measure 'Net Revenue' = [Gross Sales] - [Return Amount]
+			formatString: #,##0.0000
+			displayFolder: Executive sales
+
+		measure 'Sale Orders' = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[order_id]), KEEPFILTERS(FactSales[kind] = "sale")), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Return Orders' = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[order_id]), KEEPFILTERS(FactSales[kind] = "return")), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Transactions' = COALESCE(DISTINCTCOUNT(FactSales[order_id]), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Line Items' = COALESCE(COUNTROWS(FactSales), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Units Sold' = COALESCE(CALCULATE(SUM(FactSales[quantity]), KEEPFILTERS(FactSales[kind] = "sale")), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Units Returned' = COALESCE(CALCULATE(SUM(FactSales[quantity]), KEEPFILTERS(FactSales[kind] = "return")), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Net Units' = [Units Sold] - [Units Returned]
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Average Sale Order Value' = ROUND(DIVIDE([Gross Sales], [Sale Orders]), 4)
+			formatString: #,##0.0000
+			displayFolder: Executive sales
+
+		measure 'Return Amount Rate' = DIVIDE([Return Amount], [Gross Sales])
+			formatString: 0.0%
+			displayFolder: Executive sales
+
+		measure 'Identified Sale Customers' = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[customer_id]), KEEPFILTERS(FactSales[kind] = "sale"), KEEPFILTERS(FactSales[customer_id] <> "0")), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Anonymous Sale Orders' = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[order_id]), KEEPFILTERS(FactSales[kind] = "sale"), KEEPFILTERS(FactSales[customer_id] = "0")), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Repeat Sale Customers' = COALESCE(COUNTROWS(FILTER(VALUES(DimCustomer[customer_id]), DimCustomer[customer_id] <> "0" && [Sale Orders] >= 2)), 0)
+			formatString: #,##0
+			displayFolder: Executive sales
+
+		measure 'Repeat Customer Rate' = DIVIDE([Repeat Sale Customers], [Identified Sale Customers])
+			formatString: 0.0%
+			displayFolder: Executive sales
+
+		measure 'RFM Customers' = COALESCE(COUNTROWS(FactRFM), 0)
+			formatString: #,##0
+			displayFolder: Customer segmentation
+
+		measure 'RFM Net Revenue' = SUM(FactRFM[monetary])
+			formatString: #,##0.0000
+			displayFolder: Customer segmentation
+
+		measure 'Average Recency Days' = AVERAGE(FactRFM[recency_days])
+			formatString: 0.00
+			displayFolder: Customer segmentation
+
+		measure 'Churn Scored Customers' = COALESCE(COUNTROWS(FactChurn), 0)
+			formatString: #,##0
+			displayFolder: Churn
+
+		measure 'Flagged Customers' = IF([Churn Scored Customers] = 0, BLANK(), SUM(FactChurn[flagged]))
+			formatString: #,##0
+			displayFolder: Churn
+
+		measure 'Flagged Customer Rate' = DIVIDE([Flagged Customers], [Churn Scored Customers])
+			formatString: 0.0%
+			displayFolder: Churn
+
+		measure 'Average Churn Probability' = AVERAGE(FactChurn[probability])
+			formatString: 0.0%
+			displayFolder: Churn
+
+		measure 'Value Scored Customers' = COALESCE(COUNTROWS(FactValue), 0)
+			formatString: #,##0
+			displayFolder: Customer value
+
+		measure 'Predicted Horizon Gross' = SUM(FactValue[expected_gross])
+			formatString: #,##0.0000
+			displayFolder: Customer value
+
+		measure 'Average Predicted Gross' = AVERAGE(FactValue[expected_gross])
+			formatString: #,##0.0000
+			displayFolder: Customer value
+
+		measure 'Historical Horizon Baseline' = SUM(FactValue[historical_rate])
+			formatString: #,##0.0000
+			displayFolder: Customer value
+
+		measure 'Recommendation Customers With Results' = COALESCE(DISTINCTCOUNT(FactRecommendation[customer_id]), 0)
+			formatString: #,##0
+			displayFolder: Recommendations
+
+		measure 'Recommendation Rows' = COALESCE(COUNTROWS(FactRecommendation), 0)
+			formatString: #,##0
+			displayFolder: Recommendations
+
+		measure 'Average Ranking Score' = AVERAGE(FactRecommendation[score])
+			formatString: 0.00
+			displayFolder: Recommendations
+
+		measure 'Snapshot Label' = SELECTEDVALUE(Snapshot[dataset]) & " | " & SELECTEDVALUE(Snapshot[currency]) & " | " & FORMAT(SELECTEDVALUE(Snapshot[start]), "yyyy-mm-dd") & " to " & FORMAT(SELECTEDVALUE(Snapshot[end]), "yyyy-mm-dd") & " (exclusive, UTC)"
+			displayFolder: Executive sales
+

@@ -1,0 +1,65 @@
+// Create each measure individually in Power BI Desktop (Modeling > New measure).
+// Set currency measures to fixed decimal display with 4 decimal places for reconciliation.
+// Use the exported Snapshot[currency] in the report title, not a hardcoded currency symbol.
+
+Gross Sales = COALESCE(CALCULATE(SUM(FactSales[amount]), KEEPFILTERS(FactSales[kind] = "sale")), 0)
+
+Return Amount = COALESCE(CALCULATE(SUM(FactSales[amount]), KEEPFILTERS(FactSales[kind] = "return")), 0)
+
+Net Revenue = [Gross Sales] - [Return Amount]
+
+Sale Orders = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[order_id]), KEEPFILTERS(FactSales[kind] = "sale")), 0)
+
+Return Orders = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[order_id]), KEEPFILTERS(FactSales[kind] = "return")), 0)
+
+Transactions = COALESCE(DISTINCTCOUNT(FactSales[order_id]), 0)
+
+Line Items = COALESCE(COUNTROWS(FactSales), 0)
+
+Units Sold = COALESCE(CALCULATE(SUM(FactSales[quantity]), KEEPFILTERS(FactSales[kind] = "sale")), 0)
+
+Units Returned = COALESCE(CALCULATE(SUM(FactSales[quantity]), KEEPFILTERS(FactSales[kind] = "return")), 0)
+
+Net Units = [Units Sold] - [Units Returned]
+
+Average Sale Order Value = ROUND(DIVIDE([Gross Sales], [Sale Orders]), 4)
+
+Return Amount Rate = DIVIDE([Return Amount], [Gross Sales])
+
+Identified Sale Customers = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[customer_id]), KEEPFILTERS(FactSales[kind] = "sale"), KEEPFILTERS(FactSales[customer_id] <> "0")), 0)
+
+Anonymous Sale Orders = COALESCE(CALCULATE(DISTINCTCOUNT(FactSales[order_id]), KEEPFILTERS(FactSales[kind] = "sale"), KEEPFILTERS(FactSales[customer_id] = "0")), 0)
+
+Repeat Sale Customers = COALESCE(COUNTROWS(FILTER(VALUES(DimCustomer[customer_id]), DimCustomer[customer_id] <> "0" && [Sale Orders] >= 2)), 0)
+
+Repeat Customer Rate = DIVIDE([Repeat Sale Customers], [Identified Sale Customers])
+
+RFM Customers = COALESCE(COUNTROWS(FactRFM), 0)
+
+RFM Net Revenue = SUM(FactRFM[monetary])
+
+Average Recency Days = AVERAGE(FactRFM[recency_days])
+
+Churn Scored Customers = COALESCE(COUNTROWS(FactChurn), 0)
+
+Flagged Customers = IF([Churn Scored Customers] = 0, BLANK(), SUM(FactChurn[flagged]))
+
+Flagged Customer Rate = DIVIDE([Flagged Customers], [Churn Scored Customers])
+
+Average Churn Probability = AVERAGE(FactChurn[probability])
+
+Value Scored Customers = COALESCE(COUNTROWS(FactValue), 0)
+
+Predicted Horizon Gross = SUM(FactValue[expected_gross])
+
+Average Predicted Gross = AVERAGE(FactValue[expected_gross])
+
+Historical Horizon Baseline = SUM(FactValue[historical_rate])
+
+Recommendation Customers With Results = COALESCE(DISTINCTCOUNT(FactRecommendation[customer_id]), 0)
+
+Recommendation Rows = COALESCE(COUNTROWS(FactRecommendation), 0)
+
+Average Ranking Score = AVERAGE(FactRecommendation[score])
+
+Snapshot Label = SELECTEDVALUE(Snapshot[dataset]) & " | " & SELECTEDVALUE(Snapshot[currency]) & " | " & FORMAT(SELECTEDVALUE(Snapshot[start]), "yyyy-mm-dd") & " to " & FORMAT(SELECTEDVALUE(Snapshot[end]), "yyyy-mm-dd") & " (exclusive, UTC)"

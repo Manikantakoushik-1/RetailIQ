@@ -1,0 +1,9 @@
+dimension,dimension_column,fact,fact_column,cardinality,cross_filter
+DimDate,day,FactSales,day,one-to-many,single
+DimCustomer,customer_id,FactSales,customer_id,one-to-many,single
+DimProduct,product_id,FactSales,product_id,one-to-many,single
+DimCustomer,customer_id,FactRFM,customer_id,one-to-many,single
+DimCustomer,customer_id,FactChurn,customer_id,one-to-many,single
+DimCustomer,customer_id,FactValue,customer_id,one-to-many,single
+DimCustomer,customer_id,FactRecommendation,customer_id,one-to-many,single
+DimProduct,product_id,FactRecommendation,product_id,one-to-many,single
