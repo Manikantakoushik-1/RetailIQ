@@ -54,8 +54,18 @@ try {
   await expect(
     page.getByRole('table', { name: 'Recommendations baseline comparison' }),
   ).toBeVisible({ timeout: 30_000 })
+  await page.goto(base + '/business-insights')
+  await page.getByLabel('Imported dataset').selectOption('retail-churn-demo')
+  await page.getByLabel('Start date (UTC)').fill('2025-10-01')
+  await page.getByLabel('End date (exclusive)').fill('2025-12-01')
+  await page.getByRole('button', { name: 'Generate brief' }).click()
+  await expect(page.getByRole('table', { name: 'Revenue evidence' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(page.getByText('Synthetic demonstration', { exact: true })).toBeVisible()
+  await expect(page.getByText('Verified model inference', { exact: true })).toBeVisible()
   console.log(
-    '[PASS] Authenticated browser campaign, product and model operations workflows with seeded data',
+    '[PASS] Authenticated browser campaign, product, model operations and business insights workflows with seeded data',
   )
 } finally {
   await browser.close()

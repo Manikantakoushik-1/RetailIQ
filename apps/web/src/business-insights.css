@@ -1,0 +1,57 @@
+.riq-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-4);
+  min-width: 0;
+}
+.riq-insight-action {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.riq-insight-action-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.riq-insight-evidence {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.riq-insight-evidence-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.riq-insight-risk {
+  display: grid;
+  gap: var(--space-2);
+}
+.riq-insight-track {
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  height: 8px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+.riq-insight-track span {
+  display: block;
+  height: 100%;
+  background: var(--chart-1);
+}
+.riq-insight-version {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  .riq-insight-evidence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

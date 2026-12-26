@@ -70,8 +70,8 @@ export function Overview() {
             Analyze imported sales, returns and customer activity. Explore churn, customer value and
             product recommendations when models are available.
           </p>
-          <Link className="hero-link" to="/analytics">
-            Open business analytics <ArrowRight size={17} />
+          <Link className="hero-link" to="/business-insights">
+            Open business insights <ArrowRight size={17} />
           </Link>
         </div>
         <div className="hero-art" aria-hidden="true">
