@@ -38,6 +38,7 @@ A retailer or analyst needs to reconcile sales and returns, identify customer se
 | Authentication | Private single-viewer synthetic demo; no organization membership or tenant authentication |
 | Products | Read-only product performance workspace backed by the existing bounded product analytics API |
 | Campaigns | Read-only RFM audience planning, bounded customer preview, editable page-local drafts and aggregate JSON export; no campaign delivery or consent inference |
+| Model operations | Dataset-scoped active model inventory, offline baseline comparisons and version-pinned bounded feature mean diagnostics; no continuous production drift monitoring |
 
 ### Implemented system
 
@@ -520,3 +521,8 @@ Test progression: baseline with realistic historical data → controlled ramp �
 7. State an assumed workload, calculate mean/peak traffic, identify the database bottleneck, and propose incremental measurements and scaling. Avoid claiming the proposed architecture is deployed.
 
 Read the [project showcase](../portfolio/project-showcase.md) for the demonstration narrative and resume bullet templates. Earlier [ADRs](../adr) explain the original design decisions. This guide takes precedence when describing **what is implemented**; older phase-specific and proposed documents are retained for development history.
+
+
+### Phase 13 model operations boundary
+
+The monitoring API reuses dataset identity, the existing repeatable-read transaction and each model registry’s artifact checks. It reports an independently verified active artifact or an explicit missing/unavailable state. Explicit feature mean diagnostics reuse serving version pins and historical feature construction with minimum and maximum cohort bounds. These are aggregate, read-only historical diagnostics, not a control plane or live production monitoring. See [model operations](../engineering/model-operations.md).

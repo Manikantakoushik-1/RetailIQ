@@ -17,6 +17,7 @@ SUMMARY = (
     "/api/v1/datasets/retail-demo/analytics/summary?start=2025-01-01&end=2025-01-04"
 )
 PRODUCTS = SUMMARY.replace("/summary?", "/products?") + "&limit=100"
+MODEL_INVENTORY = "/api/v1/datasets/retail-demo/model-monitoring"
 CAMPAIGN_AUDIENCES = SUMMARY.replace("/analytics/summary?", "/customer-segments/summary?")
 
 
@@ -67,10 +68,13 @@ def check(secret, expect_demo, unavailable, expect_models=False):
     expect(PRODUCTS, 401, None)
     expect(CAMPAIGN_AUDIENCES, 401, None)
     expect("/campaigns", 401, None)
+    expect(MODEL_INVENTORY, 401, None)
+    expect("/model-operations", 401, None)
     expect("/metrics", 401, None)
     expect("/api/v1/status", 401, "wrong")
     expect("/api/v1/status", 405, method="POST")
     expect(CAMPAIGN_AUDIENCES, 405, method="POST")
+    expect(MODEL_INVENTORY, 405, method="POST")
     expect("/docs", 404)
     expect("/api/v1/not-real", 404)
     expect("/health/ready", 503 if unavailable else 200)
@@ -78,11 +82,13 @@ def check(secret, expect_demo, unavailable, expect_models=False):
         expect("/api/v1/datasets", 503)
         expect(PRODUCTS, 503)
         expect(CAMPAIGN_AUDIENCES, 503)
+        expect(MODEL_INVENTORY, 503)
     else:
         expect("/", 200)
         expect("/customers", 200)
         expect("/products", 200)
         expect("/campaigns", 200)
+        expect("/model-operations", 200)
         expect("/api/v1/status", 200)
         headers, _ = expect("/api/v1/datasets", 200)
         if headers.get("Cache-Control") != "no-store":
@@ -176,6 +182,17 @@ def check(secret, expect_demo, unavailable, expect_models=False):
             ):
                 raise RuntimeError("Invalid campaign audience preview")
             print("[PASS] Campaign audience reconciliation, bounded preview and read-only boundary")
+        if expect_demo:
+            headers, body = expect(MODEL_INVENTORY, 200)
+            inventory = json.loads(body)
+            if (
+                headers.get("Cache-Control") != "no-store"
+                or inventory["dataset_slug"] != "retail-demo"
+                or not inventory["latest_event_day"]
+                or any(inventory[kind]["state"] not in ("not_active", "active", "unavailable")
+                       for kind in ("churn", "value", "recommendations"))
+            ):
+                raise RuntimeError("Invalid scoped model inventory")
         if expect_models:
             for dataset, module in (
                 ("retail-churn-demo", "churn"),
@@ -185,6 +202,39 @@ def check(secret, expect_demo, unavailable, expect_models=False):
                 _, body = expect(f"/api/v1/datasets/{dataset}/{module}/model", 200)
                 if json.loads(body).get("model") is None:
                     raise RuntimeError(f"No active {module} model")
+                model = json.loads(body)["model"]
+                inventory_path = f"/api/v1/datasets/{dataset}/model-monitoring"
+                headers, body = expect(inventory_path, 200)
+                inventory = json.loads(body)
+                if (
+                    headers.get("Cache-Control") != "no-store"
+                    or inventory["dataset_slug"] != dataset
+                    or inventory[module] != {"state": "active", "model": model}
+                    or model["plan"]["data_kind"] != "synthetic"
+                ):
+                    raise RuntimeError("Model inventory parity failed")
+                if module in ("churn", "value"):
+                    path = (
+                        inventory_path + "/feature-shift?kind=" + module
+                        + "&model_id=" + model["model_id"] + "&as_of=2025-12-01"
+                    )
+                    headers, body = expect(path, 200)
+                    shift = json.loads(body)
+                    if (
+                        headers.get("Cache-Control") != "no-store"
+                        or shift["status"] != "ready"
+                        or shift["cohort_size"] != 100
+                        or shift["dataset_id"] != inventory["dataset_id"]
+                        or shift["model_id"] != model["model_id"]
+                        or shift["kind"] != module
+                        or len(shift["features"]) != 3
+                    ):
+                        raise RuntimeError("Feature diagnostic failed")
+                    for f in shift["features"]:
+                        expected = (f["cohort_mean"] - f["training_mean"]) / f["training_scale"]
+                        if abs(f["standardized_shift"] - expected) > 1e-9 * max(1, abs(expected)):
+                            raise RuntimeError("Feature shift reconciliation failed")
+            print("[PASS] Model inventory, artifact parity and historical feature diagnostics")
     _, metrics = expect("/metrics", 200)
     if (
         b"retailiq_gateway_requests_total" not in metrics
