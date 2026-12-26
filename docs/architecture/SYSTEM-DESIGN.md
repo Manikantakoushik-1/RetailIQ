@@ -36,7 +36,8 @@ A retailer or analyst needs to reconcile sales and returns, identify customer se
 | Business intelligence | Immutable local snapshots and analytical model; manual Power BI dashboards deferred |
 | User interface | React SPA with responsive navigation, charts, tables, themes and explicit error/empty states |
 | Authentication | Private single-viewer synthetic demo; no organization membership or tenant authentication |
-| Products and Campaigns | Product analytics API exists; dedicated Products and Campaigns UI routes remain placeholders |
+| Products | Read-only product performance workspace backed by the existing bounded product analytics API |
+| Campaigns | Dedicated UI route remains a placeholder |
 
 ### Implemented system
 
