@@ -1,6 +1,8 @@
 
 # RetailIQ — High-Level Design
 
+> **Historical proposed design (v0.1).** For the implemented Phase 10 architecture, including the current deployment boundary and a separate public-scale proposal, see [Architecture and System Design](SYSTEM-DESIGN.md). This original plan is retained as design history.
+
 ## Document Status
 
 - Version: 0.1

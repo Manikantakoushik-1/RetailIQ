@@ -93,7 +93,7 @@ flowchart LR
 - **Models:** chronological training happens offline; read requests score using verified, versioned artifacts rather than retraining.
 - **Private deployment:** one authenticated loopback origin serves the built SPA and approved read routes; PostgreSQL is isolated from the host network and runtime access uses a reader role.
 
-See the [high-level design](docs/architecture/HLD.md), [architecture decisions](docs/adr), [scalability discussion](docs/engineering/scalability.md) and [production engineering details](docs/engineering/production-engineering.md). Earlier design documents describe phase-specific targets; the release evidence documents the implemented boundary.
+**[Explore the implemented architecture and system design →](docs/architecture/SYSTEM-DESIGN.md)** — 11 diagrams covering the backend, relational model, ingestion, machine learning, API, operations and proposed public-scale architecture. See also the [original proposed HLD](docs/architecture/HLD.md), [architecture decisions](docs/adr), [scalability targets](docs/engineering/scalability.md) and [production engineering details](docs/engineering/production-engineering.md).
 
 ## Machine learning
 
@@ -210,7 +210,7 @@ The project is **not** verified to serve one million users, is not deployed to a
 
 | Topic | Guide |
 | --- | --- |
-| Architecture | [High-level design](docs/architecture/HLD.md) · [ADRs](docs/adr) |
+| Architecture | [Implemented system design & proposed scale](docs/architecture/SYSTEM-DESIGN.md) · [Original HLD](docs/architecture/HLD.md) · [ADRs](docs/adr) |
 | UI engineering | [Visual identity](docs/engineering/visual-identity.md) · [Components](docs/engineering/component-library.md) · [Performance & accessibility](docs/engineering/frontend-performance-accessibility.md) |
 | Data platform | [Data foundation](docs/engineering/data-foundation.md) · [Ingestion](docs/engineering/data-ingestion.md) · [Analytics](docs/engineering/analytics-engine.md) |
 | Customer and ML | [RFM](docs/engineering/rfm-scoring-segmentation.md) · [Churn](docs/engineering/churn-intelligence.md) · [Value](docs/engineering/customer-value.md) · [Recommendations](docs/engineering/product-recommendations.md) · [Integrated API](docs/engineering/integrated-intelligence-api.md) |

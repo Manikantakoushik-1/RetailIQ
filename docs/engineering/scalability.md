@@ -3,7 +3,7 @@
 
 ## Status
 
-Proposed targets. No benchmarks completed.
+Original proposed targets (retained as design history). Phase 9 local burst and failure-recovery verification was later reported complete, but these production-scale targets have not been validated. See the [implemented architecture and proposed scale exercise](../architecture/SYSTEM-DESIGN.md#10-proposed-public-scale-architecture) and [private deployment runbook](production-engineering.md) for the current boundary.
 
 ## 1. Capacity Targets
 
