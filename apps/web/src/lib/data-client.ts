@@ -179,7 +179,8 @@ async function get<T>(
     const response = await fetcher(`${normalizeApiBase(base)}${path}`, {
       signal: controller.signal,
       cache: 'no-store',
-      credentials: 'omit',
+      // Preserve browser-managed authentication only for same-origin private deployments.
+      credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
     requestId = response.headers.get('X-Request-ID')

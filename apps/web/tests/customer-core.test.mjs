@@ -35,7 +35,7 @@ test('customer summary preserves signed exact amounts and all eight buckets', as
   assert.equal(summary.segments.length, 8)
   assert.equal(summary.segments[1].net_revenue, '-14.3000')
   assert.equal(calls[0].options.cache, 'no-store')
-  assert.equal(calls[0].options.credentials, 'omit')
+  assert.equal(calls[0].options.credentials, 'same-origin')
 })
 test('customer page uses scoped bounded cursor, preserves bigint id and filter', async (t) => {
   const calls = mock(t)

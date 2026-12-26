@@ -50,6 +50,9 @@ describe('RetailIQ frontend foundation', () => {
     expect(screen.getByRole('heading', { name: 'Intelligence starts here.' })).toBeInTheDocument()
     expect(await screen.findByText('Connected')).toBeInTheDocument()
     expect(screen.getByText('test-id')).toBeInTheDocument()
+    expect(screen.getByText('Requires an active churn model')).toBeInTheDocument()
+    expect(screen.getByText('Requires an active recommendation model')).toBeInTheDocument()
+    expect(screen.queryByText('Not implemented yet')).not.toBeInTheDocument()
   })
   it('shows network error and recovers on refresh', async () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'))

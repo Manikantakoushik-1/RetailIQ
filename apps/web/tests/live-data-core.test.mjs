@@ -43,12 +43,12 @@ test('UTC filter validates leap days, bounds, exclusive end and country', () => 
   ])
     assert.ok(validateWindow({ ...demoWindow, ...filters }))
 })
-test('catalog uses bounded page and opaque cursor encoding, no credentials or cache', async (t) => {
+test('catalog uses bounded paging, same-origin credentials and no cache', async (t) => {
   const calls = mock(t)
   assert.equal((await fetchDatasets(base, 'opaque+/=')).items[0].slug, demoDataset.slug)
   assert.equal(calls[0].url.searchParams.get('limit'), '25')
   assert.equal(calls[0].url.searchParams.get('cursor'), 'opaque+/=')
-  assert.equal(calls[0].options.credentials, 'omit')
+  assert.equal(calls[0].options.credentials, 'same-origin')
   assert.equal(calls[0].options.cache, 'no-store')
 })
 test('rejects oversized and malformed catalog responses', async (t) => {

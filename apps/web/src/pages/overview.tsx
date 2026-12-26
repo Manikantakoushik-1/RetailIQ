@@ -18,24 +18,28 @@ const capabilities = [
     icon: Users,
     text: 'Customer 360 and segmentation',
     path: '/customers',
+    availability: 'Available for imported datasets',
   },
   {
     title: 'Business analytics',
     icon: ChartNoAxesCombined,
     text: 'Revenue and retention insights',
     path: '/analytics',
+    availability: 'Available for imported datasets',
   },
   {
     title: 'Churn intelligence',
     icon: BrainCircuit,
     text: 'Risk scores and explainability',
     path: '/churn',
+    availability: 'Requires an active churn model',
   },
   {
     title: 'Recommendations',
     icon: Target,
     text: 'Personalized product discovery',
     path: '/recommendations',
+    availability: 'Requires an active recommendation model',
   },
 ]
 export function Overview() {
@@ -56,15 +60,15 @@ export function Overview() {
       <section className="hero">
         <div className="hero-copy">
           <span className="hero-tag">
-            <Layers3 size={15} /> Platform foundation
+            <Layers3 size={15} /> Retail intelligence
           </span>
           <h2>
             Turn transactions into
             <br className="hero-break" /> better decisions.
           </h2>
           <p>
-            Analyze imported sales, returns and customer activity in your workspace. Machine
-            learning modules are still being built.
+            Analyze imported sales, returns and customer activity. Explore churn, customer value
+            and product recommendations when models are available.
           </p>
           <Link className="hero-link" to="/analytics">
             Open business analytics <ArrowRight size={17} />
@@ -94,11 +98,11 @@ export function Overview() {
       <div className="section-heading">
         <div>
           <h2>Intelligence modules</h2>
-          <p>Explore available analytics and planned intelligence capabilities.</p>
+          <p>Explore customer analytics and model-backed intelligence.</p>
         </div>
       </div>
       <div className="capability-grid">
-        {capabilities.map(({ title, icon: Icon, text, path }) => (
+        {capabilities.map(({ title, icon: Icon, text, path, availability }) => (
           <Link key={path} to={path} className="capability">
             <span className="icon-tile">
               <Icon size={22} aria-hidden="true" />
@@ -106,9 +110,7 @@ export function Overview() {
             <ArrowUpRight size={16} className="cap-arrow" aria-hidden="true" />
             <strong>{title}</strong>
             <span>{text}</span>
-            <small>
-              {path === '/analytics' ? 'Available for imported datasets' : 'Not implemented yet'}
-            </small>
+            <small>{availability}</small>
           </Link>
         ))}
       </div>
@@ -120,8 +122,8 @@ export function Overview() {
               <ShieldCheck size={21} />
             </div>
             <div>
-              <h2 id="foundation-heading">Build foundation</h2>
-              <p>Current development scope</p>
+              <h2 id="foundation-heading">Workspace capabilities</h2>
+              <p>Local analytics and model workflows</p>
             </div>
           </div>
           <div className="milestone">
@@ -137,7 +139,7 @@ export function Overview() {
             Frontend foundation <small>Completed</small>
           </div>
           <div className="milestone">
-            <span className="milestone-dot" />
+            <span className="milestone-dot done" />
             Data analytics <small>Available locally</small>
           </div>
         </Card>
