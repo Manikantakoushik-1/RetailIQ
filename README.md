@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://manikantakoushik-1.github.io/Portfolio/retailiq/">Interactive public demo</a> ·
   <a href="#try-the-local-demo">Run locally</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#machine-learning">Machine learning</a> ·
@@ -20,6 +21,10 @@
 </p>
 
 ---
+
+## Interview demo
+
+[Open the interactive public dashboard](https://manikantakoushik-1.github.io/Portfolio/retailiq/) — no sign-in required. Explore synthetic financial analytics, RFM, product intelligence, offline churn and value predictions, recommendation ranking, campaign planning and model evidence. The read-only static edition runs entirely in the browser on a versioned, deterministic synthetic snapshot; it does **not** expose the private PostgreSQL/API deployment or observed customer records. See the [demo and interview guide](docs/engineering/portfolio-release.md) for data provenance, reproducibility and limitations.
 
 ## What is RetailIQ?
 
