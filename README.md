@@ -45,6 +45,7 @@ These counts are developer-reported local acceptance results. The live CI badges
 | Customer intelligence | Recency, frequency and monetary (RFM) features; eight cohort-relative segments; paginated customer exploration and profiles |
 | Churn intelligence | Fixed-horizon inactivity probability, feature contributions, temporal validation and baseline comparison |
 | Customer value | Fixed-horizon gross-spend forecasting with validation and test metrics |
+| Business insights | Evidence-based decision briefs with adjacent-window revenue comparison, explainable rules and bounded aggregate churn inference |
 | Model operations | Dataset-scoped verified artifact inventory, held-out baseline comparisons and bounded historical feature-mean shift for churn and value |
 | Campaign planning | Real RFM audience previews, transparent contact-cost estimates, editable in-memory draft register and aggregate JSON export |
 | Product intelligence | Bounded product ranking, exact sales and return metrics, search and sort of returned rows, product drill-down |
@@ -54,7 +55,7 @@ These counts are developer-reported local acceptance results. The live CI badges
 | Application experience | Semantic design tokens, light/dark/system themes, accessible dialogs, command palette, charts, tables and lazy-loaded routes |
 | Operational engineering | Private Docker deployment, read-only database role, health/readiness, bounded admission, structured logs and recovery verification |
 
-The Model operations route distinguishes missing, verified and unavailable artifacts and offers an on-demand historical feature diagnostic, not continuous production drift detection. The Products and Campaigns routes provide read-only product intelligence and retention planning. Campaign drafts are page-local planning artifacts, not contact lists or executable marketing jobs. No messages are sent and no campaign outcome is inferred. Power BI semantic-model setup is complete locally, but manual visual dashboard construction is deferred.
+The **Business insights** route combines exact historical analytics and verified aggregate churn scores into transparent review suggestions. It uses no external LLM and does not execute campaigns or claim causal impact. The Model operations route distinguishes missing, verified and unavailable artifacts and offers an on-demand historical feature diagnostic, not continuous production drift detection. The Products and Campaigns routes provide read-only product intelligence and retention planning. Campaign drafts are page-local planning artifacts, not contact lists or executable marketing jobs. No messages are sent and no campaign outcome is inferred. Power BI semantic-model setup is complete locally, but manual visual dashboard construction is deferred.
 
 ## Technology stack
 
@@ -136,7 +137,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-private.ps1
 1. Open **http://127.0.0.1:8080**.
 2. Sign in locally as `viewer` using the generated viewer password in `infra/production/.env.local`. Never share this file or expose the port publicly.
 3. In the analytics or customer workspace, choose `retail-demo` with the half-open UTC dates **2025-01-01 to 2025-01-04**.
-4. For ML demonstrations, use `retail-churn-demo` for churn/customer value and `retail-recommendation-demo` for recommendations. Use the cutoffs displayed by the model UI. In **Model operations**, select each model dataset to inspect verified artifacts and baseline results; for the churn dataset, compare historical features at 2025-12-01.
+4. For ML demonstrations, use `retail-churn-demo` for churn/customer value and `retail-recommendation-demo` for recommendations. Use the cutoffs displayed by the model UI. In **Business insights**, select the churn demo for 2025-10-01 to 2025-12-01 for an evidence-based decision brief. In **Model operations**, select each model dataset to inspect verified artifacts and baseline results; for the churn dataset, compare historical features at 2025-12-01.
 
 The application includes different demo datasets for different models, rather than inventing available results. See the [demo walkthrough](docs/portfolio/project-showcase.md).
 
@@ -216,6 +217,7 @@ The project is **not** verified to serve one million users, is not deployed to a
 | Architecture | [Implemented system design & proposed scale](docs/architecture/SYSTEM-DESIGN.md) · [Original HLD](docs/architecture/HLD.md) · [ADRs](docs/adr) |
 | UI engineering | [Visual identity](docs/engineering/visual-identity.md) · [Components](docs/engineering/component-library.md) · [Performance & accessibility](docs/engineering/frontend-performance-accessibility.md) |
 | Data platform | [Data foundation](docs/engineering/data-foundation.md) · [Ingestion](docs/engineering/data-ingestion.md) · [Analytics](docs/engineering/analytics-engine.md) |
+| Business insights | [Explainable business decision briefs](docs/engineering/business-insights.md) |
 | ML operations | [Model inventory and historical feature monitoring](docs/engineering/model-operations.md) |
 | Campaign planning | [Campaign management and retention](docs/engineering/campaign-retention.md) |
 | Product analytics | [Product intelligence](docs/engineering/product-intelligence.md) |

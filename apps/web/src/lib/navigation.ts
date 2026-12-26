@@ -11,6 +11,7 @@ import {
   Wallet,
   SlidersHorizontal,
   Activity,
+  Lightbulb,
 } from 'lucide-react'
 type NavItem = { label: string; path: string; icon: LucideIcon; detail: string }
 export const navigation: { label: string; items: NavItem[] }[] = [
@@ -46,6 +47,12 @@ export const navigation: { label: string; items: NavItem[] }[] = [
   {
     label: 'Intelligence',
     items: [
+      {
+        label: 'Business insights',
+        path: '/business-insights',
+        icon: Lightbulb,
+        detail: 'Generate an evidence-based decision brief.',
+      },
       {
         label: 'Churn intelligence',
         path: '/churn',

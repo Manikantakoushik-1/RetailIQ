@@ -38,6 +38,7 @@ A retailer or analyst needs to reconcile sales and returns, identify customer se
 | Authentication | Private single-viewer synthetic demo; no organization membership or tenant authentication |
 | Products | Read-only product performance workspace backed by the existing bounded product analytics API |
 | Campaigns | Read-only RFM audience planning, bounded customer preview, editable page-local drafts and aggregate JSON export; no campaign delivery or consent inference |
+| Business insights | Snapshot-consistent analytics, prior-period comparison, versioned heuristic review rules and bounded verified churn inference |
 | Model operations | Dataset-scoped active model inventory, offline baseline comparisons and version-pinned bounded feature mean diagnostics; no continuous production drift monitoring |
 
 ### Implemented system
@@ -526,3 +527,7 @@ Read the [project showcase](../portfolio/project-showcase.md) for the demonstrat
 ### Phase 13 model operations boundary
 
 The monitoring API reuses dataset identity, the existing repeatable-read transaction and each model registry’s artifact checks. It reports an independently verified active artifact or an explicit missing/unavailable state. Explicit feature mean diagnostics reuse serving version pins and historical feature construction with minimum and maximum cohort bounds. These are aggregate, read-only historical diagnostics, not a control plane or live production monitoring. See [model operations](../engineering/model-operations.md).
+
+### Phase 14 business insights boundary
+
+One dataset-scoped GET under `/api/v1/datasets/{slug}/business-insights` uses a repeatable-read transaction to reconcile current and adjacent-period metrics, customer repeat activity and a bounded leading product. A verified dataset-wide churn model can score the eligible historical lookback cohort when its observation cutoff is supported; only aggregate flags and provenance leave the API. The UI renders versioned rules, explicit non-comparable and unavailable states, and links to existing drill-down modules. No external LLM, automatic campaign execution, causal lift, or public-scale claim. See [business insights](../engineering/business-insights.md).

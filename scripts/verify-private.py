@@ -17,6 +17,7 @@ SUMMARY = (
     "/api/v1/datasets/retail-demo/analytics/summary?start=2025-01-01&end=2025-01-04"
 )
 PRODUCTS = SUMMARY.replace("/summary?", "/products?") + "&limit=100"
+BUSINESS_INSIGHTS = SUMMARY.replace("/analytics/summary?", "/business-insights?")
 MODEL_INVENTORY = "/api/v1/datasets/retail-demo/model-monitoring"
 CAMPAIGN_AUDIENCES = SUMMARY.replace("/analytics/summary?", "/customer-segments/summary?")
 
@@ -68,12 +69,15 @@ def check(secret, expect_demo, unavailable, expect_models=False):
     expect(PRODUCTS, 401, None)
     expect(CAMPAIGN_AUDIENCES, 401, None)
     expect("/campaigns", 401, None)
+    expect(BUSINESS_INSIGHTS, 401, None)
+    expect("/business-insights", 401, None)
     expect(MODEL_INVENTORY, 401, None)
     expect("/model-operations", 401, None)
     expect("/metrics", 401, None)
     expect("/api/v1/status", 401, "wrong")
     expect("/api/v1/status", 405, method="POST")
     expect(CAMPAIGN_AUDIENCES, 405, method="POST")
+    expect(BUSINESS_INSIGHTS, 405, method="POST")
     expect(MODEL_INVENTORY, 405, method="POST")
     expect("/docs", 404)
     expect("/api/v1/not-real", 404)
@@ -82,12 +86,14 @@ def check(secret, expect_demo, unavailable, expect_models=False):
         expect("/api/v1/datasets", 503)
         expect(PRODUCTS, 503)
         expect(CAMPAIGN_AUDIENCES, 503)
+        expect(BUSINESS_INSIGHTS, 503)
         expect(MODEL_INVENTORY, 503)
     else:
         expect("/", 200)
         expect("/customers", 200)
         expect("/products", 200)
         expect("/campaigns", 200)
+        expect("/business-insights", 200)
         expect("/model-operations", 200)
         expect("/api/v1/status", 200)
         headers, _ = expect("/api/v1/datasets", 200)
@@ -100,6 +106,17 @@ def check(secret, expect_demo, unavailable, expect_models=False):
                 str(payload["net_revenue"])
             ) != Decimal("28.7500"):
                 raise RuntimeError("Synthetic analytics reconciliation failed")
+            headers, body = expect(BUSINESS_INSIGHTS, 200)
+            insight = json.loads(body)
+            if (
+                headers.get("Cache-Control") != "no-store"
+                or insight["current"] != payload
+                or insight["comparison"] != "outside_observed_range"
+                or insight["net_change_ratio"] is not None
+                or "review_returns" not in insight["signals"]
+            ):
+                raise RuntimeError("Business insight evidence reconciliation failed")
+            print("[PASS] Business insights historical metrics and comparison boundary")
             headers, body = expect(PRODUCTS, 200)
             products = json.loads(body)
             items = products["items"]
@@ -235,6 +252,27 @@ def check(secret, expect_demo, unavailable, expect_models=False):
                         if abs(f["standardized_shift"] - expected) > 1e-9 * max(1, abs(expected)):
                             raise RuntimeError("Feature shift reconciliation failed")
             print("[PASS] Model inventory, artifact parity and historical feature diagnostics")
+            base = "/api/v1/datasets/retail-churn-demo"
+            headers, body = expect(base + "/business-insights?start=2025-10-01&end=2025-12-01", 200)
+            brief = json.loads(body)
+            _, body = expect(base + "/churn/model", 200)
+            model = json.loads(body)["model"]
+            _, body = expect(
+                base + "/churn/predictions?as_of=2025-12-01&limit=100&model_id=" + model["model_id"], 200
+            )
+            predictions = json.loads(body)["items"]
+            churn = brief["churn"]
+            if (
+                headers.get("Cache-Control") != "no-store"
+                or churn["state"] != "ready"
+                or churn["cohort_size"] != len(predictions)
+                or churn["cohort_size"] != 100
+                or churn["evidence"]["model_id"] != model["model_id"]
+                or churn["evidence"]["flagged"] != sum(p["flagged"] for p in predictions)
+                or churn["evidence"]["data_kind"] != "synthetic"
+            ):
+                raise RuntimeError("Business insights model parity failed")
+            print("[PASS] Business insights aggregate churn inference matches serving API")
     _, metrics = expect("/metrics", 200)
     if (
         b"retailiq_gateway_requests_total" not in metrics
