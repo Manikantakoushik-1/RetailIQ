@@ -67,8 +67,8 @@ export function Overview() {
             <br className="hero-break" /> better decisions.
           </h2>
           <p>
-            Analyze imported sales, returns and customer activity. Explore churn, customer value
-            and product recommendations when models are available.
+            Analyze imported sales, returns and customer activity. Explore churn, customer value and
+            product recommendations when models are available.
           </p>
           <Link className="hero-link" to="/analytics">
             Open business analytics <ArrowRight size={17} />
