@@ -16,6 +16,7 @@ BASE = "http://127.0.0.1:8080"
 SUMMARY = (
     "/api/v1/datasets/retail-demo/analytics/summary?start=2025-01-01&end=2025-01-04"
 )
+PRODUCTS = SUMMARY.replace("/summary?", "/products?") + "&limit=100"
 
 
 def password():
@@ -62,6 +63,7 @@ def check(secret, expect_demo, unavailable, expect_models=False):
     expect("/health/live", 200, None)
     expect("/", 401, None)
     expect("/api/v1/datasets", 401, None)
+    expect(PRODUCTS, 401, None)
     expect("/metrics", 401, None)
     expect("/api/v1/status", 401, "wrong")
     expect("/api/v1/status", 405, method="POST")
@@ -70,9 +72,11 @@ def check(secret, expect_demo, unavailable, expect_models=False):
     expect("/health/ready", 503 if unavailable else 200)
     if unavailable:
         expect("/api/v1/datasets", 503)
+        expect(PRODUCTS, 503)
     else:
         expect("/", 200)
         expect("/customers", 200)
+        expect("/products", 200)
         expect("/api/v1/status", 200)
         headers, _ = expect("/api/v1/datasets", 200)
         if headers.get("Cache-Control") != "no-store":
@@ -84,6 +88,39 @@ def check(secret, expect_demo, unavailable, expect_models=False):
                 str(payload["net_revenue"])
             ) != Decimal("28.7500"):
                 raise RuntimeError("Synthetic analytics reconciliation failed")
+            headers, body = expect(PRODUCTS, 200)
+            products = json.loads(body)
+            items = products["items"]
+            if (
+                headers.get("Cache-Control") != "no-store"
+                or products["dataset_slug"] != "retail-demo"
+                or products["currency"] != "GBP"
+                or products["start"] != "2025-01-01"
+                or products["end"] != "2025-01-04"
+                or products["timezone"] != "UTC"
+                or products["country"] is not None
+                or products["limit"] != 100
+                or products["truncated"]
+                or not 1 <= len(items) <= 100
+                or len({item["product_id"] for item in items}) != len(items)
+            ):
+                raise RuntimeError("Invalid synthetic product scope")
+            for field in (
+                "gross_sales",
+                "return_amount",
+                "net_revenue",
+                "units_sold",
+                "units_returned",
+                "net_units",
+                "line_items",
+            ):
+                total = sum(Decimal(str(item["metrics"][field])) for item in items)
+                if total != Decimal(str(payload[field])):
+                    raise RuntimeError(f"Product reconciliation failed: {field}")
+            revenues = [Decimal(str(item["metrics"]["net_revenue"])) for item in items]
+            if revenues != sorted(revenues, reverse=True):
+                raise RuntimeError("Product ranking is not descending")
+            print("[PASS] Product ranking, exact totals and private authentication")
         if expect_models:
             for dataset, module in (
                 ("retail-churn-demo", "churn"),
