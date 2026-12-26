@@ -1,5 +1,6 @@
 // Run against an isolated static server; no network/API dependencies.
 import { chromium, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -29,7 +30,8 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
   })
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const page = await context.newPage()
   const errors = []
   const requests = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -41,6 +43,10 @@ try {
   await expect(page.locator('.metric strong').first()).not.toHaveText(initial)
   await page.getByRole('link', { name: 'Customers', exact: true }).click()
   await expect(page.getByRole('table', { name: 'Customer data' })).toBeVisible()
+  await page.getByRole('link', { name: 'Skip to dashboard' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#main')).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Customer intelligence' })).toBeVisible()
   await page.getByLabel('Search').fill('C-001')
   await expect(page.getByRole('table')).toContainText('C-001')
   await page.getByLabel('Search').fill('not a customer')
@@ -65,15 +71,40 @@ try {
   await expect(page.getByRole('table', { name: 'Model evaluation' })).toBeVisible()
   await page.getByRole('link', { name: 'Architecture', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Public demo boundary' })).toBeVisible()
+  for (const route of [
+    'overview',
+    'customers',
+    'products',
+    'churn',
+    'value',
+    'recommendations',
+    'campaigns',
+    'models',
+    'architecture',
+  ]) {
+    await page.locator('nav a[href="#' + route + '"]').click()
+    const report = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze()
+    if (report.violations.length)
+      throw Error(
+        'Accessibility violations on ' +
+          route +
+          ': ' +
+          report.violations.map((v) => v.id).join(', '),
+      )
+  }
   await page.getByRole('button', { name: 'Switch color theme' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.locator('nav a[href="#overview"]').click()
+  const light = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  if (light.violations.length) throw Error('Light theme accessibility violations')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('link', { name: 'Overview', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
   if (overflow) throw Error('Mobile horizontal overflow')
   if (errors.length) throw Error('Browser errors: ' + errors.join('; '))
-  if (requests.some((u) => !u.startsWith(base + '/retailiq/')))
+  if (requests.some((u) => !u.startsWith(base + '/retailiq/') && !u.startsWith('data:')))
     throw Error('Unexpected external network request')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible()
