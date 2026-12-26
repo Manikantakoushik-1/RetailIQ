@@ -15,6 +15,7 @@ const DataImports = lazy(() => import('@/pages/data-imports'))
 const Customers = lazy(() => import('@/pages/customers'))
 const Churn = lazy(() => import('@/pages/churn'))
 const Recommendations = lazy(() => import('@/pages/recommendations'))
+const Campaigns = lazy(() => import('@/pages/campaigns'))
 const Products = lazy(() => import('@/pages/products'))
 const Value = lazy(() => import('@/pages/value'))
 export function App() {
@@ -95,6 +96,14 @@ export function App() {
             </DeferredPage>
           }
         />
+        <Route
+          path="campaigns"
+          element={
+            <DeferredPage title="Campaigns">
+              <Campaigns />
+            </DeferredPage>
+          }
+        />
         {allRoutes
           .filter(
             (r) =>
@@ -108,7 +117,8 @@ export function App() {
               r.path !== '/churn' &&
               r.path !== '/value' &&
               r.path !== '/recommendations' &&
-              r.path !== '/products',
+              r.path !== '/products' &&
+              r.path !== '/campaigns',
           )
           .map((r) => (
             <Route

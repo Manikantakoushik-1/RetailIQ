@@ -17,6 +17,7 @@ SUMMARY = (
     "/api/v1/datasets/retail-demo/analytics/summary?start=2025-01-01&end=2025-01-04"
 )
 PRODUCTS = SUMMARY.replace("/summary?", "/products?") + "&limit=100"
+CAMPAIGN_AUDIENCES = SUMMARY.replace("/analytics/summary?", "/customer-segments/summary?")
 
 
 def password():
@@ -64,19 +65,24 @@ def check(secret, expect_demo, unavailable, expect_models=False):
     expect("/", 401, None)
     expect("/api/v1/datasets", 401, None)
     expect(PRODUCTS, 401, None)
+    expect(CAMPAIGN_AUDIENCES, 401, None)
+    expect("/campaigns", 401, None)
     expect("/metrics", 401, None)
     expect("/api/v1/status", 401, "wrong")
     expect("/api/v1/status", 405, method="POST")
+    expect(CAMPAIGN_AUDIENCES, 405, method="POST")
     expect("/docs", 404)
     expect("/api/v1/not-real", 404)
     expect("/health/ready", 503 if unavailable else 200)
     if unavailable:
         expect("/api/v1/datasets", 503)
         expect(PRODUCTS, 503)
+        expect(CAMPAIGN_AUDIENCES, 503)
     else:
         expect("/", 200)
         expect("/customers", 200)
         expect("/products", 200)
+        expect("/campaigns", 200)
         expect("/api/v1/status", 200)
         headers, _ = expect("/api/v1/datasets", 200)
         if headers.get("Cache-Control") != "no-store":
@@ -121,6 +127,55 @@ def check(secret, expect_demo, unavailable, expect_models=False):
             if revenues != sorted(revenues, reverse=True):
                 raise RuntimeError("Product ranking is not descending")
             print("[PASS] Product ranking, exact totals and private authentication")
+            headers, body = expect(CAMPAIGN_AUDIENCES, 200)
+            audiences = json.loads(body)
+            buckets = audiences["segments"]
+            if (
+                headers.get("Cache-Control") != "no-store"
+                or audiences["dataset_slug"] != "retail-demo"
+                or audiences["currency"] != "GBP"
+                or audiences["start"] != "2025-01-01"
+                or audiences["end"] != "2025-01-04"
+                or audiences["country"] is not None
+                or audiences["timezone"] != "UTC"
+                or audiences["feature_version"] != "rfm-v1"
+                or audiences["scoring_version"] != "rfm-midrank-v1"
+                or len(buckets) != 8
+                or len({bucket["segment"] for bucket in buckets}) != 8
+                or audiences["cohort_size"] < 1
+            ):
+                raise RuntimeError("Invalid campaign audience scope")
+            for total_field, bucket_field in (
+                ("cohort_size", "customer_count"),
+                ("sale_orders", "sale_orders"),
+                ("net_revenue", "net_revenue"),
+            ):
+                total = sum(Decimal(str(bucket[bucket_field])) for bucket in buckets)
+                if total != Decimal(str(audiences[total_field])):
+                    raise RuntimeError(f"Campaign audience reconciliation failed: {total_field}")
+            target = next(bucket for bucket in buckets if bucket["customer_count"] > 0)
+            page_url = (
+                CAMPAIGN_AUDIENCES.replace("/summary?", "?")
+                + "&limit=25&segment=" + target["segment"]
+            )
+            headers, body = expect(page_url, 200)
+            preview = json.loads(body)
+            rows = preview["items"]
+            if (
+                headers.get("Cache-Control") != "no-store"
+                or any(preview[key] != audiences[key] for key in (
+                    "dataset_slug", "currency", "start", "end", "country",
+                    "timezone", "feature_version", "scoring_version",
+                ))
+                or preview["limit"] != 25
+                or preview["segment"] != target["segment"]
+                or len(rows) != min(target["customer_count"], 25)
+                or len({row["customer_id"] for row in rows}) != len(rows)
+                or any(row["segment"] != target["segment"] for row in rows)
+                or bool(preview["next_cursor"]) != (target["customer_count"] > 25)
+            ):
+                raise RuntimeError("Invalid campaign audience preview")
+            print("[PASS] Campaign audience reconciliation, bounded preview and read-only boundary")
         if expect_models:
             for dataset, module in (
                 ("retail-churn-demo", "churn"),

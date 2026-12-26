@@ -45,6 +45,7 @@ These counts are developer-reported local acceptance results. The live CI badges
 | Customer intelligence | Recency, frequency and monetary (RFM) features; eight cohort-relative segments; paginated customer exploration and profiles |
 | Churn intelligence | Fixed-horizon inactivity probability, feature contributions, temporal validation and baseline comparison |
 | Customer value | Fixed-horizon gross-spend forecasting with validation and test metrics |
+| Campaign planning | Real RFM audience previews, transparent contact-cost estimates, editable in-memory draft register and aggregate JSON export |
 | Product intelligence | Bounded product ranking, exact sales and return metrics, search and sort of returned rows, product drill-down |
 | Recommendations | Bounded item co-occurrence ranking, popularity fallback and top-five temporal evaluation on synthetic demo data |
 | Customer 360 | Integrated, model-version-aware customer-level API and independent on-demand intelligence panels |
@@ -52,7 +53,7 @@ These counts are developer-reported local acceptance results. The live CI badges
 | Application experience | Semantic design tokens, light/dark/system themes, accessible dialogs, command palette, charts, tables and lazy-loaded routes |
 | Operational engineering | Private Docker deployment, read-only database role, health/readiness, bounded admission, structured logs and recovery verification |
 
-The Products route provides a read-only product intelligence workspace. The Campaigns route remains a placeholder. Power BI semantic-model setup is complete locally, but manual visual dashboard construction is deferred.
+The Products and Campaigns routes provide read-only product intelligence and retention planning. Campaign drafts are page-local planning artifacts, not contact lists or executable marketing jobs. No messages are sent and no campaign outcome is inferred. Power BI semantic-model setup is complete locally, but manual visual dashboard construction is deferred.
 
 ## Technology stack
 
@@ -205,7 +206,7 @@ RetailIQ/
 | Transactional PostgreSQL and isolated synthetic Docker profile | Managed high availability, backups/PITR and recovery drills |
 | Offline versioned artifacts with bounded evaluation | Managed model lifecycle, realistic traffic and scalable feature serving |
 
-The project is **not** verified to serve one million users, is not deployed to a public cloud, and has not demonstrated causal revenue uplift or churn reduction. The real-data recommendation budget limitation, the Campaigns placeholder route and deferred Power BI visual construction are explicit scope boundaries.
+The project is **not** verified to serve one million users, is not deployed to a public cloud, and has not demonstrated causal revenue uplift or churn reduction. The real-data recommendation budget limitation, read-only campaign planning without delivery and deferred Power BI visual construction are explicit scope boundaries.
 
 ## Documentation
 
@@ -214,6 +215,7 @@ The project is **not** verified to serve one million users, is not deployed to a
 | Architecture | [Implemented system design & proposed scale](docs/architecture/SYSTEM-DESIGN.md) · [Original HLD](docs/architecture/HLD.md) · [ADRs](docs/adr) |
 | UI engineering | [Visual identity](docs/engineering/visual-identity.md) · [Components](docs/engineering/component-library.md) · [Performance & accessibility](docs/engineering/frontend-performance-accessibility.md) |
 | Data platform | [Data foundation](docs/engineering/data-foundation.md) · [Ingestion](docs/engineering/data-ingestion.md) · [Analytics](docs/engineering/analytics-engine.md) |
+| Campaign planning | [Campaign management and retention](docs/engineering/campaign-retention.md) |
 | Product analytics | [Product intelligence](docs/engineering/product-intelligence.md) |
 | Customer and ML | [RFM](docs/engineering/rfm-scoring-segmentation.md) · [Churn](docs/engineering/churn-intelligence.md) · [Value](docs/engineering/customer-value.md) · [Recommendations](docs/engineering/product-recommendations.md) · [Integrated API](docs/engineering/integrated-intelligence-api.md) |
 | BI | [Power BI assets](analytics/powerbi/README.md) · [Business intelligence](docs/engineering/business-intelligence.md) |

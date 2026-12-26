@@ -92,6 +92,9 @@ jobs:
         run: npm run lint
       - name: Format check
         run: npm run format:check
+      - name: Design token contrast
+        working-directory: .
+        run: python3 scripts/check-design-tokens.py
       - name: Type check
         run: npm run typecheck
       - name: Core tests

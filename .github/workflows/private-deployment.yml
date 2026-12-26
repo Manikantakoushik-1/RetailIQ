@@ -35,6 +35,19 @@ jobs:
           done
           docker compose --env-file infra/production/.env.local -f infra/production/compose.yml run --rm --no-deps provision python -m retailiq_api.data.ingest_cli import --file /srv/sample.csv --dataset retail-demo --name "Synthetic retail demo" --currency GBP --source-timezone UTC
           python scripts/verify-private.py --expect-demo
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install browser smoke dependencies
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium --only-shell
+      - name: Authenticated browser smoke
+        working-directory: apps/web
+        run: node scripts/verify-private-browser.mjs
       - name: Tear down disposable stack
         if: always()
         run: docker compose --env-file infra/production/.env.local -f infra/production/compose.yml down --volumes

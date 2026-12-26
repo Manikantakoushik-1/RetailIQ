@@ -61,10 +61,10 @@ describe('RetailIQ frontend foundation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
     expect(await screen.findByText('Connected')).toBeInTheDocument()
   })
-  it('shows honest placeholder for an unimplemented module', () => {
+  it('opens the campaign planning route instead of a placeholder', async () => {
     mount('/campaigns')
-    expect(screen.getByRole('heading', { name: 'Campaigns' })).toBeInTheDocument()
-    expect(screen.getByText('Not available yet')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Campaigns' })).toBeInTheDocument()
+    expect(screen.queryByText('Not available yet')).not.toBeInTheDocument()
   })
   it('navigates through the actual sidebar', async () => {
     mount('/customers')

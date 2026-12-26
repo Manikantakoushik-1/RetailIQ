@@ -1,0 +1,68 @@
+/* Campaign planning uses the existing semantic design tokens. */
+.riq-campaign-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+.riq-campaign-audiences,
+.riq-campaign-drafts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+}
+.riq-campaign-audience,
+.riq-campaign-draft {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  background: var(--card);
+  color: var(--card-foreground);
+  text-align: left;
+}
+.riq-campaign-audience {
+  cursor: pointer;
+  align-content: start;
+}
+.riq-campaign-audience:hover {
+  background: var(--muted);
+}
+.riq-campaign-audience[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.riq-campaign-count {
+  font-weight: 700;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+.riq-campaign-count small {
+  color: var(--muted-foreground);
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+.riq-campaign-draft h3 {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.riq-campaign-draft .riq-live-meta {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 1050px) {
+  .riq-campaign-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .riq-campaign-audiences,
+  .riq-campaign-drafts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

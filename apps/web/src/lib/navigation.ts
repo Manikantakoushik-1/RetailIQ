@@ -67,7 +67,7 @@ export const navigation: { label: string; items: NavItem[] }[] = [
         label: 'Campaigns',
         path: '/campaigns',
         icon: SlidersHorizontal,
-        detail: 'Retention planning and prioritization.',
+        detail: 'Plan retention audiences and campaign drafts.',
       },
     ],
   },
