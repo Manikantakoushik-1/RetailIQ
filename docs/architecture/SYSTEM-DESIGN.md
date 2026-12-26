@@ -37,7 +37,7 @@ A retailer or analyst needs to reconcile sales and returns, identify customer se
 | User interface | React SPA with responsive navigation, charts, tables, themes and explicit error/empty states |
 | Authentication | Private single-viewer synthetic demo; no organization membership or tenant authentication |
 | Products | Read-only product performance workspace backed by the existing bounded product analytics API |
-| Campaigns | Dedicated UI route remains a placeholder |
+| Campaigns | Read-only RFM audience planning, bounded customer preview, editable page-local drafts and aggregate JSON export; no campaign delivery or consent inference |
 
 ### Implemented system
 
