@@ -1,0 +1,49 @@
+.riq-model-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: var(--space-4);
+}
+.riq-model-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.riq-model-card {
+  min-width: 0;
+  align-content: start;
+}
+.riq-model-card .riq-live-toolbar {
+  align-items: flex-start;
+}
+.riq-model-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.riq-model-facts div {
+  min-width: 0;
+}
+.riq-model-facts dt,
+.riq-model-detail {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}
+.riq-model-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.riq-model-facts div:first-child {
+  grid-column: 1 / -1;
+}
+.riq-model-hash {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.riq-model-detail {
+  display: block;
+}
+.riq-model-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}

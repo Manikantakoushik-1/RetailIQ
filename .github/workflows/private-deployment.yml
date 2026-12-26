@@ -34,7 +34,12 @@ jobs:
             sleep 2
           done
           docker compose --env-file infra/production/.env.local -f infra/production/compose.yml run --rm --no-deps provision python -m retailiq_api.data.ingest_cli import --file /srv/sample.csv --dataset retail-demo --name "Synthetic retail demo" --currency GBP --source-timezone UTC
-          python scripts/verify-private.py --expect-demo
+      - name: Activate deterministic synthetic models
+        run: |
+          for module in ml value recommendations; do
+            docker compose --env-file infra/production/.env.local -f infra/production/compose.yml run --rm --no-deps provision python -m "retailiq_api.$module.cli" demo --activate
+          done
+          python scripts/verify-private.py --expect-demo --expect-models
       - uses: actions/setup-node@v6
         with:
           node-version: '24'

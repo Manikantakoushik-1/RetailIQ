@@ -41,7 +41,22 @@ try {
   await expect(page.getByRole('table', { name: 'Product performance' })).toBeVisible({
     timeout: 30_000,
   })
-  console.log('[PASS] Authenticated browser campaign and product workflows with seeded data')
+  await page.goto(base + '/model-operations')
+  await page.getByLabel('Imported dataset').selectOption('retail-churn-demo')
+  await expect(
+    page.getByRole('table', { name: 'Churn intelligence baseline comparison' }),
+  ).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Compare features' }).click()
+  await expect(page.getByRole('table', { name: 'Feature mean shift' })).toBeVisible({
+    timeout: 30_000,
+  })
+  await page.getByLabel('Imported dataset').selectOption('retail-recommendation-demo')
+  await expect(
+    page.getByRole('table', { name: 'Recommendations baseline comparison' }),
+  ).toBeVisible({ timeout: 30_000 })
+  console.log(
+    '[PASS] Authenticated browser campaign, product and model operations workflows with seeded data',
+  )
 } finally {
   await browser.close()
 }

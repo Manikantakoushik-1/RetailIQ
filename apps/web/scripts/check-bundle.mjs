@@ -18,6 +18,7 @@ export const budgets = Object.freeze({
   recommendations: 30 * KiB,
   products: 30 * KiB,
   campaigns: 45 * KiB,
+  modelOperations: 35 * KiB,
 })
 
 // Follow static imports only. Dynamic imports are measured separately.
@@ -103,6 +104,11 @@ export function analyzeBundle(manifest, readAsset, limits = budgets) {
     ),
     products: measureLazy('src/pages/products.tsx', 'Products incremental', limits.products),
     campaigns: measureLazy('src/pages/campaigns.tsx', 'Campaigns incremental', limits.campaigns),
+    modelOperations: measureLazy(
+      'src/pages/model-operations.tsx',
+      'Model operations incremental',
+      limits.modelOperations,
+    ),
     failures,
   }
 }
@@ -133,6 +139,7 @@ function main() {
         'recommendations',
         'products',
         'campaigns',
+        'modelOperations',
       ].map((key) => [
         key,
         {

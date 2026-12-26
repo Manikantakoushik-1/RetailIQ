@@ -1,3 +1,4 @@
+import './monitoring-core.test.mjs'
 import './campaign-core.test.mjs'
 import './products-core.test.mjs'
 import './customer-insights-core.test.mjs'

@@ -10,6 +10,7 @@ import {
   Target,
   Wallet,
   SlidersHorizontal,
+  Activity,
 } from 'lucide-react'
 type NavItem = { label: string; path: string; icon: LucideIcon; detail: string }
 export const navigation: { label: string; items: NavItem[] }[] = [
@@ -79,6 +80,12 @@ export const navigation: { label: string; items: NavItem[] }[] = [
         path: '/imports',
         icon: Database,
         detail: 'Ingest and validate transaction files.',
+      },
+      {
+        label: 'Model operations',
+        path: '/model-operations',
+        icon: Activity,
+        detail: 'Inspect model versions and historical feature diagnostics.',
       },
       {
         label: 'Settings',
