@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="RetailIQ — interactive retail analytics and customer intelligence. Synthetic portfolio demonstration."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>RetailIQ · Interactive demo</title>
+    <link rel="icon" href="./retailiq.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to dashboard</a>
+    <aside class="sidebar">
+      <a class="brand" href="#overview"
+        ><img src="./retailiq.svg" alt="" width="42" height="42" /><span
+          >RetailIQ<small>Customer intelligence</small></span
+        ></a
+      >
+      <div class="workspace">
+        <span class="workspace-mark">R</span>
+        <div>Retail workspace<small>Public demo</small></div>
+      </div>
+      <nav aria-label="Workspace">
+        <p>Workspace</p>
+        <a href="#overview">Overview</a><a href="#customers">Customers</a
+        ><a href="#products">Products</a>
+        <p>Intelligence</p>
+        <a href="#churn">Churn intelligence</a
+        ><a href="#value">Customer value</a
+        ><a href="#recommendations">Recommendations</a
+        ><a href="#campaigns">Campaign planning</a>
+        <p>Engineering</p>
+        <a href="#models">Model operations</a
+        ><a href="#architecture">Architecture</a>
+      </nav>
+      <a
+        class="source"
+        href="https://github.com/Manikantakoushik-1/RetailIQ"
+        target="_blank"
+        rel="noopener noreferrer"
+        >View source on GitHub ↗</a
+      >
+    </aside>
+    <div class="shell">
+      <header>
+        <div>
+          Workspace <span class="crumb">/</span>
+          <strong id="breadcrumb">Overview</strong>
+        </div>
+        <div class="header-actions">
+          <span class="live"><i></i> Public demo</span
+          ><button id="theme" type="button" aria-label="Switch color theme">
+            Light mode
+          </button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="notice">
+          <strong>Synthetic dataset</strong> · Interactive, read-only snapshot.
+          No private data, live API, campaign delivery or account access.
+          <a href="#architecture">How it works</a>
+        </div>
+        <section id="content" aria-live="polite">
+          <h1>Loading RetailIQ</h1>
+          <p>Preparing the public analytical snapshot…</p>
+        </section>
+      </main>
+      <footer>
+        RetailIQ · Portfolio release
+        <span
+          >Built with Python · FastAPI · PostgreSQL · React in the full
+          application</span
+        >
+      </footer>
+    </div>
+  </body>
+</html>

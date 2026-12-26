@@ -55,6 +55,8 @@ jobs:
         run: python -m ruff format --check retailiq_api tests alembic
       - name: Syntax check
         run: python -m compileall -q retailiq_api tests alembic
+      - name: Verify deterministic public synthetic snapshot
+        run: PYTHONPATH=. python ../../scripts/export-portfolio.py --check
       - name: Tests and coverage
         run: python -m pytest -q --cov=retailiq_api --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=85 --junitxml=test-results.xml
       - name: Upload backend reports
@@ -107,6 +109,8 @@ jobs:
         run: npm run check:bundle
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium --only-shell
+      - name: Public portfolio browser smoke
+        run: node scripts/verify-portfolio.mjs
       - name: Browser accessibility and behavior
         run: npm run test:browser
       - name: Upload browser diagnostics
