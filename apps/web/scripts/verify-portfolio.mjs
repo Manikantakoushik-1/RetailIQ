@@ -15,7 +15,8 @@ const mime = {
   'retailiq.svg': 'image/svg+xml',
 }
 const server = createServer(async (req, res) => {
-  const file = req.url === '/retailiq/' ? 'index.html' : req.url?.replace(/^\/retailiq\//, '')
+  const path = new URL(req.url, 'http://localhost').pathname
+  const file = path === '/retailiq/' ? 'index.html' : path.replace(/^\/retailiq\//, '')
   if (!Object.hasOwn(mime, file)) {
     res.writeHead(404).end()
     return
@@ -39,6 +40,8 @@ try {
   await page.goto(base + '/retailiq/')
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible()
   const initial = await page.locator('.metric strong').first().textContent()
+  await expect(page.locator('.metric strong').first()).toHaveText('₹94,46,100')
+  await expect(page.getByText('fixed demo rate of ₹100 per £1', { exact: false })).toBeVisible()
   await page.getByLabel('Historical window').selectOption('30')
   await expect(page.locator('.metric strong').first()).not.toHaveText(initial)
   await page.getByRole('link', { name: 'Customers', exact: true }).click()
@@ -63,8 +66,12 @@ try {
   await page.getByLabel('Seed product').selectOption('5')
   await expect(page.locator('tbody')).not.toHaveText(before)
   await page.getByRole('link', { name: 'Campaign planning', exact: true }).click()
+  await expect(page.getByLabel('Cost per contact (INR)')).toHaveValue('25')
+  await page.getByLabel('Planned contacts').fill('1')
+  await page.getByLabel('Cost per contact (INR)').fill('42.50')
+  await expect(page.getByRole('status')).toHaveText('Estimated budget: ₹42.50')
   await page.getByLabel('Planned contacts').fill('0')
-  await expect(page.getByRole('status')).toHaveText('Estimated budget: £0.00')
+  await expect(page.getByRole('status')).toHaveText('Estimated budget: ₹0.00')
   await page.getByLabel('Planned contacts').fill('999999')
   await expect(page.getByRole('status')).toContainText('within the eligible audience')
   await page.getByRole('link', { name: 'Model operations', exact: true }).click()
