@@ -1,0 +1,80 @@
+name: RetailIQ v1.0.0 Release
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/portfolio-release.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/portfolio-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retailiq-v1-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_SHA: 69c7224500adf7111d0e85323dcf6af28ee05201
+  DEMO_URL: https://manikantakoushik-1.github.io/Portfolio/retailiq/
+
+jobs:
+  verify:
+    name: Verify published portfolio files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 69c7224500adf7111d0e85323dcf6af28ee05201
+          persist-credentials: false
+      - name: Compare live deployment against the tested release candidate
+        run: |
+          set -euo pipefail
+          for file in index.html app.js styles.css snapshot.json retailiq.svg; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 3 \
+              "$DEMO_URL$file" --output "$RUNNER_TEMP/live-$file"
+            cmp "demo/$file" "$RUNNER_TEMP/live-$file"
+            echo "PASS: $file matches tested source"
+          done
+
+  release:
+    name: Publish v1.0.0 source release
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create version reference and release if absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            actual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq '.object.sha')"
+            test "$actual" = "$RELEASE_SHA"
+            echo "v1.0.0 already published at the expected commit."
+            exit 0
+          fi
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          ## RetailIQ v1.0.0 — Portfolio release
+
+          - Live interactive demonstration: https://manikantakoushik-1.github.io/Portfolio/retailiq/
+          - Full-stack React / FastAPI / PostgreSQL application with Docker deployment, data ingestion, customer and product analytics, RFM, churn, value, recommendations, campaign planning, model operations, and business insights.
+          - Public demo uses only a deterministic synthetic snapshot and genuine offline model outputs from synthetic data; no live API, private data, sign-in, or campaign delivery is exposed.
+          - The tagged commit passed the [Quality workflow](https://github.com/Manikantakoushik-1/RetailIQ/actions/runs/51985596644) and [Private Deployment workflow](https://github.com/Manikantakoushik-1/RetailIQ/actions/runs/51985596711). Live demo assets were checked against the same tested source.
+          - The manual Power BI report visualization is deferred; the semantic model and offline export are implemented.
+          - Scalability design is documented; production million-user capacity is not claimed.
+
+          See the repository README and docs/engineering/portfolio-release.md for installation and interview walkthrough.
+          EOF
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" \
+            --target "$RELEASE_SHA" --title "RetailIQ v1.0.0 — Portfolio release" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          actual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq '.object.sha')"
+          test "$actual" = "$RELEASE_SHA"
