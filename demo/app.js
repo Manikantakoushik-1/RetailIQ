@@ -19,13 +19,24 @@ const esc = (value) =>
         c
       ],
   );
-const money = (cents) =>
-  new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency: "GBP",
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
-const n = (value) => new Intl.NumberFormat("en-GB").format(value);
+// The checked-in synthetic ledger and model artifacts remain in GBP.
+// This deliberately fixed display rate is illustrative, not a market FX quote.
+const DEMO_INR_PER_GBP = 100;
+const CAMPAIGN_DEFAULT_COST = 0.25 * DEMO_INR_PER_GBP;
+const CAMPAIGN_MAX_COST = 1000 * DEMO_INR_PER_GBP;
+const rupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+const rupeeBudget = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const money = (pence) => rupees.format((pence / 100) * DEMO_INR_PER_GBP);
+const n = (value) => new Intl.NumberFormat("en-IN").format(value);
 const percent = (x) => (100 * x).toFixed(1) + "%";
 let data,
   period = 60,
@@ -91,7 +102,7 @@ function overview() {
       metric("Sale orders", n(v.orders), n(v.units) + " units sold"),
       metric("Active customers", n(v.customers), "Customers with a sale"),
     ]) +
-    `<div class="split"><section class="card"><h2>Net revenue by week</h2><p class="card-sub">${fmt(x.start)} – ${fmt(x.end)} (exclusive) · GBP</p><div class="chart" role="list" aria-label="Weekly net revenue">${x.weeks.map((w) => `<div class="bar-wrap" role="listitem" aria-label="${fmt(w.date)}: ${money(w.net)}"><div class="bar" title="${fmt(w.date)} · ${money(w.net)}" style="--h:${Math.max(0, (w.net / max) * 100)}%"></div></div>`).join("")}</div><div class="chart-labels"><span>${fmt(x.start)}</span><span>${fmt(x.end)}</span></div></section><section class="card"><h2>Top products</h2><p class="card-sub">Ranked by net revenue</p>${bars(
+    `<div class="split"><section class="card"><h2>Net revenue by week</h2><p class="card-sub">${fmt(x.start)} – ${fmt(x.end)} (exclusive) · INR</p><div class="chart" role="list" aria-label="Weekly net revenue">${x.weeks.map((w) => `<div class="bar-wrap" role="listitem" aria-label="${fmt(w.date)}: ${money(w.net)}"><div class="bar" title="${fmt(w.date)} · ${money(w.net)}" style="--h:${Math.max(0, (w.net / max) * 100)}%"></div></div>`).join("")}</div><div class="chart-labels"><span>${fmt(x.start)}</span><span>${fmt(x.end)}</span></div></section><section class="card"><h2>Top products</h2><p class="card-sub">Ranked by net revenue</p>${bars(
       x.products.slice(0, 5),
       (r) => r.name,
       (r) => r.net,
@@ -348,7 +359,7 @@ function campaigns() {
       "Campaign planning",
       "Build a proposed retention audience from the selected RFM cohort.",
     ) +
-    `<div class="split equal"><section class="card"><h2>Audience builder</h2><p class="card-sub">Planning only. No contacts are exported or messages sent.</p><div class="stack"><label class="control">Target segment<select id="audience">${x.segments.map((s) => `<option ${s.name === selected.name ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label><label class="control">Planned contacts<input id="contacts" type="number" min="0" max="${selected.count}" value="${selected.count}"></label><label class="control">Cost per contact (GBP)<input id="cost" type="number" min="0" max="1000" step="0.01" value="0.25"></label><p id="budget" role="status"></p></div></section><section class="card"><h2>Audience evidence</h2><p class="card-sub">Selected segment</p>${metric("Eligible customers", n(selected.count))}<div class="spaced">${metric("Historical net revenue", money(selected.net), "Not forecast uplift")}</div></section></div><section class="card"><h2>Audience preview</h2>${table(
+    `<div class="split equal"><section class="card"><h2>Audience builder</h2><p class="card-sub">Planning only. No contacts are exported or messages sent.</p><div class="stack"><label class="control">Target segment<select id="audience">${x.segments.map((s) => `<option ${s.name === selected.name ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label><label class="control">Planned contacts<input id="contacts" type="number" min="0" max="${selected.count}" value="${selected.count}"></label><label class="control">Cost per contact (INR)<input id="cost" type="number" min="0" max="${CAMPAIGN_MAX_COST}" step="0.01" value="${CAMPAIGN_DEFAULT_COST}"></label><p id="budget" role="status"></p></div></section><section class="card"><h2>Audience evidence</h2><p class="card-sub">Selected segment</p>${metric("Eligible customers", n(selected.count))}<div class="spaced">${metric("Historical net revenue", money(selected.net), "Not forecast uplift")}</div></section></div><section class="card"><h2>Audience preview</h2>${table(
       ["Customer", "Recency", "Orders", "Historical net"],
       x.customers
         .filter((r) => r.segment === selected.name)
@@ -404,7 +415,7 @@ function architecture() {
       "A public, zero-credential demonstration of the private full-stack project.",
       false,
     ) +
-    `<section class="card"><h2>Full application</h2><div class="architecture-flow"><div><h3>01 · Ingestion</h3><p>Validated CSV, identity checks, replay safety</p></div><div><h3>02 · PostgreSQL</h3><p>Relational facts, exact financial amounts, scoped reads</p></div><div><h3>03 · FastAPI + ML</h3><p>Bounded queries, model artifacts, authenticated APIs</p></div><div><h3>04 · React</h3><p>Responsive intelligence workspace</p></div></div><h2>Public demo boundary</h2><p>Deterministic Python export → JSON snapshot → static browser dashboard. No database, API credentials, real-world data or external service calls reach the public host. Financial metrics are computed in integer pence. RFM uses the full eligible cohort; campaign simulation is local only.</p><div class="spaced"><a href="https://github.com/Manikantakoushik-1/RetailIQ/blob/main/docs/architecture/SYSTEM-DESIGN.md">Full architecture and trade-offs ↗</a></div></section><div class="split equal spaced"><section class="card"><h2>Scale and reliability</h2><p>Private deployment includes Docker, request IDs, pool limits, bounded inference and failure recovery. A million-user production deployment has not been demonstrated; horizontal scaling and caching are design targets.</p></section><section class="card"><h2>Evidence and reproducibility</h2><p>All public values are generated from synthetic inputs with the repository's algorithms and deterministic seed. The static demo intentionally excludes actual imports, registry mutation and protected APIs.</p><a href="https://github.com/Manikantakoushik-1/RetailIQ">Source, tests and CI ↗</a></section></div>`
+    `<section class="card"><h2>Full application</h2><div class="architecture-flow"><div><h3>01 · Ingestion</h3><p>Validated CSV, identity checks, replay safety</p></div><div><h3>02 · PostgreSQL</h3><p>Relational facts, exact financial amounts, scoped reads</p></div><div><h3>03 · FastAPI + ML</h3><p>Bounded queries, model artifacts, authenticated APIs</p></div><div><h3>04 · React</h3><p>Responsive intelligence workspace</p></div></div><h2>Public demo boundary</h2><p>Deterministic Python export → JSON snapshot → static browser dashboard. No database, API credentials, real-world data or external service calls reach the public host. Financial metrics are computed in integer pence and displayed in INR at a fixed illustrative rate of ₹100 per £1. This is not a live exchange-rate feed. Campaign inputs and budgets are denominated directly in INR. RFM uses the full eligible cohort; campaign simulation is local only.</p><div class="spaced"><a href="https://github.com/Manikantakoushik-1/RetailIQ/blob/main/docs/architecture/SYSTEM-DESIGN.md">Full architecture and trade-offs ↗</a></div></section><div class="split equal spaced"><section class="card"><h2>Scale and reliability</h2><p>Private deployment includes Docker, request IDs, pool limits, bounded inference and failure recovery. A million-user production deployment has not been demonstrated; horizontal scaling and caching are design targets.</p></section><section class="card"><h2>Evidence and reproducibility</h2><p>All public values are generated from synthetic inputs with the repository's algorithms and deterministic seed. The static demo intentionally excludes actual imports, registry mutation and protected APIs.</p><a href="https://github.com/Manikantakoushik-1/RetailIQ">Source, tests and CI ↗</a></section></div>`
   );
 }
 const screens = {
@@ -431,12 +442,8 @@ function budget() {
     count <= Number(a.max) &&
     Number.isFinite(cost) &&
     cost >= 0 &&
-    cost <= 1000
-      ? "Estimated budget: " +
-        new Intl.NumberFormat("en-GB", {
-          style: "currency",
-          currency: "GBP",
-        }).format(count * cost)
+    cost <= CAMPAIGN_MAX_COST
+      ? "Estimated budget: " + rupeeBudget.format(count * cost)
       : "Enter contacts within the eligible audience and a valid unit cost.";
 }
 function bind() {
