@@ -40,7 +40,7 @@ jobs:
             docker compose --env-file infra/production/.env.local -f infra/production/compose.yml run --rm --no-deps provision python -m "retailiq_api.$module.cli" demo --activate
           done
           python scripts/verify-private.py --expect-demo --expect-models
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
